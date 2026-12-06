@@ -19,10 +19,11 @@ const sdFact=(e,side)=>(side==='f'?e.ff:e.bf)+' '+(e.to
   ?L(`Den forrige ${e.v}-lappen kom ${e.from} og var gyldig til ${e.to}.`,`Den førre ${e.v}-lappen kom ${e.from} og var gyldig til ${e.to}.`)
   :L(`Dagens ${e.v}-lapp har vært i bruk siden ${e.from}.`,`Dagens ${e.v}-lapp har vore i bruk sidan ${e.from}.`));
 
-// The note, drawn: its size follows the real format, so the higher values are longer
+// The note, drawn: its size follows the real format, so the higher values are longer, and its colour
+// the value (.v50 … .v1000 in modes.css)
 function sdNote(e,side){
   const w=e.mm[0]/160*100, h=e.mm[1]/e.mm[0];
-  return `<div class="sdnote s${e.s}" style="width:${w}%;aspect-ratio:${1/h}" role="img" aria-label="${sdName(e)}, ${sdSideName(side).toLowerCase()}">
+  return `<div class="sdnote s${e.s} v${e.v}" style="width:${w}%;aspect-ratio:${1/h}" role="img" aria-label="${sdName(e)}, ${sdSideName(side).toLowerCase()}">
     <span class="sdval">${e.v}</span><span class="sdbank">${side==='f'?'NORGES BANK':'NOREGS BANK'}</span>
     <span class="sdside">${sdSideName(side)}</span><span class="sdyear">${sdYears(e)}</span></div>`;
 }

@@ -300,7 +300,7 @@ nettleserlinja (`theme-color`) etter tema og modus; standardfargene i `<head>` o
 `manifest.webmanifest` er Lyngs.
 
 **Faste farger**, som ikke følger temaet: grønt og rødt for riktig og feil (`--ok`, `--bad`, og
-`--ok-text`/`--bad-text` for tekst), gull-nedtellingen (se «Anagram»), gnistene fra den ødelagte nedtellingen, avispapiret i avisvisningen av preppen (lyst og gulaktig også i mørk modus, i `.book`), Ruters linjefarger (`--l1`…`--l5`) og linjekartet,
+`--ok-text`/`--bad-text` for tekst), gull-nedtellingen (se «Anagram»), gnistene fra den ødelagte nedtellingen, seddelfargene i Sedlene, avispapiret i avisvisningen av preppen (lyst og gulaktig også i mørk modus, i `.book`), Ruters linjefarger (`--l1`…`--l5`) og linjekartet,
 våpenskjoldene og bildene, og annonsene, som skal se ut som ekte reklame (se «Reklame»).
 
 ## Språk
@@ -744,9 +744,10 @@ Kvissen er motivene på dagens sedler (utgave VIII, «Havet», fra 2017) og de f
 
 Feilalternativene er først den samme valøren i den andre serien (Munch og bølgen), så sedlene i samme
 serie. Chipene velger «Forsiden» (standard) eller «Begge sidene», og huskes i `localStorage` under
-`sedlerSide` (`'both'`). Alle motivene i utvalget kommer før noen gjentas. Sedlene tegnes i
-fargetemaet (`sdNote()`, `.sdnote`), ikke som bilder, med lengden etter det ekte formatet, så de
-høyeste valørene er lengst; utgave VII i `--accent2`. «Pugg» viser begge seriene med begge sidene,
+`sedlerSide` (`'both'`). Alle motivene i utvalget kommer før noen gjentas. Sedlene tegnes
+(`sdNote()`, `.sdnote`), ikke som bilder, med lengden etter det ekte formatet, så de
+høyeste valørene er lengst, og i valørens faste farge som på de ekte sedlene (`.v50` … `.v1000`):
+grønn 50, rød 100, blå 200, brun 500 og lilla 1000, litt dempet for utgave VII, med hvit tekst. «Pugg» viser begge seriene med begge sidene,
 og motivene skjules med «Skjul motivene».
 
 - `SEDLER` (`data/sedler.js`) — én rad per seddel: `v` valøren, `s` serien (`8` eller `7`), `mm`
