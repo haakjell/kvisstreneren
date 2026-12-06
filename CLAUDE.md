@@ -59,7 +59,7 @@ noen få ny `index.html` med gamle skript; en oppdatering av sida retter det.
 
 ## Struktur
 
-Sida har en forside (`#home`) med nedtelling til neste kviss og én knapp per modus, og tretten
+Sida har en forside (`#home`) med nedtelling til neste kviss og én knapp per modus, og fjorten
 moduser. I tillegg er det innstillingene (`#settings`), som åpnes med tannhjulet til høyre for
 tittelen på forsida — se «Innstillinger». Tabellen står i samme rekkefølge som knappene på forsida.
 
@@ -78,6 +78,7 @@ tittelen på forsida — se «Innstillinger». Tabellen står i samme rekkefølg
 | `vapen` | `js/modes/vapen.js` | `data/vapen.js` | Fylkes- og kommunevåpen (`FYLKER`, `KOMMUNER`, `SETS`) |
 | `mgp` | `js/modes/mgp.js` | `data/mgp.js` | Melodi Grand Prix: vinnere og årstall — se under |
 | `caesar` | `js/modes/caesar.js` | `data/caesar.js`, `data/caesar-img.js` | Hotel Cæsar: roller og skuespillere — se under |
+| `sedler` | `js/modes/sedler.js` | `data/sedler.js` | Sedlene (Kvisstreneren mini): motivene på dagens og de forrige sedlene — se under |
 
 Hver modus melder seg på selv med `addMode(navn, open)` nederst i fila si. Navnet gir alt annet:
 seksjonen i markupen er `#<navn>App`, adressen er `#<navn>`, og knappen på forsida har
@@ -128,7 +129,7 @@ En modus gir motoren spørsmål på én felles form, beskrevet øverst i `quiz.j
 HTML i boksen (`prompt()`), eventuelt ny HTML etter svaret (`reveal()`), alternativene som
 `{label, ok, info}`, faktateksten og raden i lista over bom. Hver
 modus har én funksjon som lager et spørsmål — `vQuestion()`, `bQuestion()`, `tQuestion()`,
-`rgQuestion()`, `cQuestion()`, `mgQuestion()`, `fgQuestion()`, `hsQuestion()`, `elQuestion()` — og den brukes både av modusens egen kviss (via
+`rgQuestion()`, `cQuestion()`, `mgQuestion()`, `fgQuestion()`, `hsQuestion()`, `elQuestion()`, `sdQuestion()` — og den brukes både av modusens egen kviss (via
 `ask`) og av kilden i `MIX`. Det modusen selv gjør, er å lage stokken (`newDeck`), valgene øverst
 og «Pugg».
 
@@ -238,6 +239,7 @@ hver hovedfeature etter den, og PATCH for hver commit mellom dem:
 | 2.7.0 | | Elver |
 | 2.8.0 | | Kvissposten: avisvisningen av preppen, med sider å bla i |
 | 2.9.0 | | Avishylla: alle preppene som avisutgaver, etter kvissen til neste prepp |
+| 2.10.0 | | Sedlene, den første i «Kvisstreneren mini», med en egen bolk på forsida |
 
 Tagger finnes bare fra 2.4.4. Får MINOR et nytt nummer, legg det til i tabellen.
 
@@ -254,7 +256,8 @@ Sida er tegnet som «bento»: store, runde flater i fargetemaets farger, uten st
 faner og fliser har ingen ramme, men en mørkere kant under seg (`box-shadow: 0 4px 0 var(--edge)`;
 fargede flater `--edge-strong`), og knappene synker ned på kanten når de trykkes. Forsida er et
 rutenett med to kolonner: Ukas prepp (i `--accent2`) og Dagens kviss (i `--ink`) som store fliser
-øverst, Anagram og Bommedatabasen som lave striper over hele bredden under dem, så de andre modusene (fra Flagg, Hovedsteder og Elver) som små fliser, og nedtellingen i `--accent` over. Ikonene på forsida er
+øverst, Anagram og Bommedatabasen som lave striper over hele bredden under dem, så de andre modusene (fra Flagg, Hovedsteder og Elver) som små fliser, og nedtellingen i `--accent` over. Nederst står
+«Kvisstreneren mini», en egen bolk med lave fliser — se «Sedlene». Ikonene på forsida er
 tegnet i temaets farger (`--ink`, `--accent`, `--paper`, på `--tint`), også bydelskartet og
 Hotel Cæsar-logoen, som tegnes i skriptene. Ny CSS: bruk fargevariablene, aldri faste farger.
 
@@ -717,6 +720,38 @@ Lista er satt sammen for hånd og sjekket mot no.wikipedia (oktober 2026); der d
 byene i `cq` skal være. Det finnes ikke noe skript. Modusen er ikke med i Dagens kviss (ennå),
 men `elQuestion()` er laget slik at en kilde i `MIX` kan bruke den.
 
+## Sedlene
+
+Den første i «Kvisstreneren mini»: en liten kviss med få spørsmål. Den heter «Kvisstreneren mini»
+(på nynorsk «Kvisstrenaren mini») over overskriften (`.minihead`). På forsida har mini-kvissene en
+egen bolk nederst: overskriften «Kvisstreneren **mini**» med «Små kvisser, raskt gjort» (`.minisec`),
+og så lave fliser (`.mode.mini`), to i bredden på mobil og tre på desktop. Den siste er en grå
+plassholder, «Flere kommer» (`.minisoon`, ingen knapp), så raden ikke står halvtom. En ny mini-kviss
+er en `<button class="mode mini" data-mode="…">` foran `.minisoon`, og `.minihead` over overskriften
+i modusen; fyller de raden, kan plassholderen tas bort.
+
+Kvissen er motivene på dagens sedler (utgave VIII, «Havet», fra 2017) og de forrige (utgave VII,
+1994–2020), forsiden og baksiden. Bygd som Regjeringen, med «Kviss» og «Pugg» og to spørsmålstyper:
+
+- **Seddel → motiv:** seddelen vises, velg blant seks motiver på samme side.
+- **Motiv → seddel:** motivet vises, velg blant seks sedler («Dagens 200-lapp», «Forrige 200-lapp»).
+
+Feilalternativene er først den samme valøren i den andre serien (Munch og bølgen), så sedlene i samme
+serie. Chipene velger «Forsiden» (standard) eller «Begge sidene», og huskes i `localStorage` under
+`sedlerSide` (`'both'`). Alle motivene i utvalget kommer før noen gjentas. Sedlene tegnes i
+fargetemaet (`sdNote()`, `.sdnote`), ikke som bilder, med lengden etter det ekte formatet, så de
+høyeste valørene er lengst; utgave VII i `--accent2`. «Pugg» viser begge seriene med begge sidene,
+og motivene skjules med «Skjul motivene».
+
+- `SEDLER` (`data/sedler.js`) — én rad per seddel: `v` valøren, `s` serien (`8` eller `7`), `mm`
+  formatet `[lengde, høyde]`, `from` utgitt, `to` ugyldig fra (ingen for dagens), `f` hovedmotivet på
+  forsiden, `b` motivet på baksiden, `fn:1` når forsiden er et navn (den beholder stor forbokstav
+  etter «Det var»), og `ff`/`bf` en linje om hver side etter svaret.
+
+Kilde: Norges Banks sider om dagens sedler og om utgave VII (desember 2026). Det finnes ikke noe
+skript. Modusen er ikke med i Dagens kviss, men `sdQuestion()` er laget slik at en kilde i `MIX`
+kan bruke den.
+
 ## Regjeringen
 
 Kviss om hvem som har hvilken post i regjeringen. To spørsmålstyper, valgt med knappene øverst:
@@ -1045,7 +1080,7 @@ Etter en endring, fra reporoten:
 for f in js/*.js js/modes/*.js data/*.js tools/*.mjs tools/regression/*.mjs; do node --check "$f" || echo "FEIL i $f"; done
 ```
 
-Det fanger syntaksfeil. Kjør også regresjonstesten under, og se selv i nettleseren: forsida, alle tretten modusene, innstillingene (og gjerne debug-sida), både
+Det fanger syntaksfeil. Kjør også regresjonstesten under, og se selv i nettleseren: forsida, alle fjorten modusene, innstillingene (og gjerne debug-sida), både
 bokmål og nynorsk, både lys og mørk modus (følger `prefers-color-scheme`, eller valget i innstillingene), og gjerne et par fargetemaer. Knappen for hjemskjermen vises bare
 med mobilemulering (berøring) i utviklerverktøyene. Reklamen og knappen for risting testes både
 smalt (under 1100 px) og bredt (utenom onsdag 19–22).
@@ -1055,7 +1090,7 @@ smalt (under 1100 px) og bredt (utenom onsdag 19–22).
 `tools/regression/` er et Playwright-oppsett som kjører gjennom hele sida bare via grensesnittet
 (ingen interne funksjonsnavn), og lagrer et øyeblikksbilde etter hvert steg: markup, synlig tekst,
 fokus, adresse og `localStorage`, pluss skjermbilder. Det spiller alle modusene med alle
-spørsmålstypene, alle anagrammene på kartet (med feil svar og tilbakegesten), Flagg (begge retninger, flere verdensdeler og tilbakegesten), Hovedsteder, Elver (alle delene av verden), «Pugg»-fanene og tastaturet, avisa og avishylla (med og uten avis), 78 runder av Dagens kviss på ulike datoer, skjermer
+spørsmålstypene, alle anagrammene på kartet (med feil svar og tilbakegesten), Flagg (begge retninger, flere verdensdeler og tilbakegesten), Hovedsteder, Elver (alle delene av verden), Sedlene (begge sidene), «Pugg»-fanene og tastaturet, avisa og avishylla (med og uten avis), 78 runder av Dagens kviss på ulike datoer, skjermer
 og karttyper (samme dato skal alltid gi samme spørsmål), fortsettelse etter oppdatering, rekke, innstillingene (også fargetemaet og en runde uten automatisk videre),
 stengt onsdag kveld, uten nett og som lokal fil, reklamen, hele sida på nynorsk (valgt i innstillingene),
 «Auto» i kvissene, Bommedatabasen, reparasjonen av nedtellingen etter sesongpausen, og at nedtellingen og preppen følger

@@ -53,6 +53,9 @@
       <button class="mode" data-mode="vapen"><div aria-hidden="true"><svg viewBox="0 0 88 88" xmlns="http://www.w3.org/2000/svg"><path d="M16 10h56v34c0 20-13 31-28 37C29 75 16 64 16 44z" fill="var(--accent)" stroke="var(--ink)" stroke-width="4.5" stroke-linejoin="round"/><path d="M40 22h8v12h12v8H48v24h-8V42H28v-8h12z" fill="var(--paper)"/></svg></div><div><strong>Våpenskjold</strong><span>Fylkesvåpen og kommunevåpen</span></div></button>
       <button class="mode" data-mode="mgp"><div aria-hidden="true"><svg viewBox="0 0 88 88" xmlns="http://www.w3.org/2000/svg"><path d="M22 38a22 22 0 0 0 44 0" fill="none" stroke="var(--ink)" stroke-width="5.5" stroke-linecap="round"/><path d="M44 60v14M31 78h26" stroke="var(--ink)" stroke-width="5.5" stroke-linecap="round"/><rect x="31" y="6" width="26" height="46" rx="13" fill="var(--accent)" stroke="var(--ink)" stroke-width="4.5"/><path d="M33 22h22M33 30h22M33 38h22" stroke="var(--paper)" stroke-width="3" opacity=".6"/><path d="M74 8l2.6 6.4 6.4 2.6-6.4 2.6L74 26l-2.6-6.4-6.4-2.6 6.4-2.6z" fill="var(--ink)"/></svg></div><div><strong>Melodi Grand Prix</strong><span data-nn="Vinnarane frå 1971 til i dag">Vinnerne fra 1971 til i dag</span></div></button>
       <button class="mode" data-mode="caesar"><div id="modeCaesarIcon" aria-hidden="true"></div><div><strong>Hotel Cæsar</strong><span data-nn="Kven spelte kven">Hvem spilte hvem</span></div></button>
+      <div class="minisec"><h2 data-nn="Kvisstrenaren &lt;b&gt;mini&lt;/b&gt;">Kvisstreneren <b>mini</b></h2><span data-nn="Små kvissar, raskt gjort">Små kvisser, raskt gjort</span></div>
+      <button class="mode mini" data-mode="sedler"><div aria-hidden="true"><svg viewBox="0 0 88 88" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="30" width="62" height="36" rx="5" fill="var(--paper)" stroke="var(--ink)" stroke-width="4" transform="rotate(-10 41 48)"/><rect x="16" y="22" width="64" height="38" rx="5" fill="var(--accent)" stroke="var(--ink)" stroke-width="4.5"/><circle cx="48" cy="41" r="10" fill="var(--paper)" stroke="var(--ink)" stroke-width="3.5"/><path d="M23 30h10M63 52h10" stroke="var(--accent-ink)" stroke-width="4" stroke-linecap="round"/></svg></div><div><strong data-nn="Setlane">Sedlene</strong><span data-nn="Motiva på setlane">Motivene på sedlene</span></div></button>
+      <div class="minisoon" data-nn="Fleire kjem">Flere kommer</div>
     </div>
   </section>
 
@@ -355,6 +358,40 @@ Dekninga går til morgonen 25. november; namnedagane 26. og 27. november ligg fr
     <div class="tinfo" id="tInfo" aria-live="polite"></div>
   </main>
   <p class="note" data-nn="Linjer og stopp: Ruter, via Entur (opne data), september 2026. Det geografiske kartet følgjer spora, men sentrum er forstørra.">Linjer og stopp: Ruter, via Entur (åpne data), september 2026. Det geografiske kartet følger sporene, men sentrum er forstørret.</p>
+  </div>
+
+  <div id="sedlerApp" hidden>
+  <div class="topbar">
+    <button class="back" data-home data-nn="← Alle kvissar">← Alle kvisser</button>
+    <button type="button" class="qauto" role="switch"></button>
+  </div>
+  <header>
+    <div>
+      <div class="minihead" data-nn="Kvisstrenaren mini">Kvisstreneren mini</div>
+      <h1 data-nn="Setlane">Sedlene</h1>
+      <div class="sub" id="sdSub">Finn motivet</div>
+    </div>
+    <div class="tabs" role="tablist">
+      <button role="tab" id="sdTabQuiz" aria-selected="true">Kviss</button>
+      <button role="tab" id="sdTabStudy" aria-selected="false">Pugg</button>
+    </div>
+  </header>
+  <div id="sdSets" class="setswitch" role="radiogroup" aria-label="Velg spørsmålstype" data-nn-aria-label="Vel spørsmålstype">
+    <button role="radio" id="sdSetNote" aria-checked="true" data-nn="Setel → motiv">Seddel → motiv</button>
+    <button role="radio" id="sdSetMotif" aria-checked="false" data-nn="Motiv → setel">Motiv → seddel</button>
+  </div>
+  <div id="sdSidesBox" class="sdsides" role="group" aria-label="Velg side av seddelen" data-nn-aria-label="Vel side av setelen">
+    <div class="chips" id="sdSides"></div>
+  </div>
+  <main id="sdQuiz"><!-- the quiz card, from makeQuiz() in js/quiz.js --></main>
+  <main id="sdStudy" hidden>
+    <div class="studybar">
+      <span data-nn="Trykk på ein setel for å sjå motiva når dei er skjulte.">Trykk på en seddel for å se motivene når de er skjult.</span>
+      <button class="ghost" id="sdToggle" style="padding:8px 12px" data-nn="Skjul motiva">Skjul motivene</button>
+    </div>
+    <div id="sdStudyList"></div>
+  </main>
+  <p class="note" data-nn="Dagens setlar (utgåve VIII, frå 2017) og dei førre (utgåve VII, 1994–2020). Kjelde: Noregs Bank. Setlane er teikna her, ikkje avbilda.">Dagens sedler (utgave VIII, fra 2017) og de forrige (utgave VII, 1994–2020). Kilde: Norges Bank. Sedlene er tegnet her, ikke avbildet.</p>
   </div>
 
   <div id="regjeringApp" hidden>
@@ -869,6 +906,7 @@ Dekninga går til morgonen 25. november; namnedagane 26. og 27. november ligg fr
 <script src="data/bom.js"></script>
 <script src="data/flagg.js"></script>
 <script src="data/elver.js"></script>
+<script src="data/sedler.js"></script>
 <script src="data/ads.js"></script>
 <script src="data/paper-logo.js"></script>
 <script src="js/modes/vapen.js"></script>
@@ -882,6 +920,7 @@ Dekninga går til morgonen 25. november; namnedagane 26. og 27. november ligg fr
 <script src="js/modes/flagg.js"></script>
 <script src="js/modes/hovedsteder.js"></script>
 <script src="js/modes/elver.js"></script>
+<script src="js/modes/sedler.js"></script>
 <script src="js/prep.js"></script>
 <script src="js/dagens.js"></script>
 <script src="js/ads.js"></script>

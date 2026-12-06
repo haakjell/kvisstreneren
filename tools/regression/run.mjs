@@ -270,7 +270,7 @@ for (const [cfg, opt] of [['mobile', {}], ['desktop', { width: 1280, height: 900
 }
 
 // Each quiz mode: every radio, a round each, retry, restart, extra switches, the study tab
-const MODES = ['bydel', 'tbane', 'regjering', 'vapen', 'mgp', 'caesar', 'elver'];
+const MODES = ['bydel', 'tbane', 'regjering', 'vapen', 'mgp', 'caesar', 'elver', 'sedler'];
 for (const m of MODES) for (const [cfg, opt] of [['mobile', {}], ['desktop', { width: 1280, height: 900, mobile: false }]]) {
   tests[`mode-${m}-${cfg}`] = async () => {
     const rec = new Rec(`mode-${m}-${cfg}`), page = await newPage(rec.name, { ...opt, url: BASE + '#' + m });
@@ -304,6 +304,13 @@ for (const m of MODES) for (const [cfg, opt] of [['mobile', {}], ['desktop', { w
         await rec.snap(page, `part:${chips[c]}`);
         if (c) await playRound(page, rec, `part${c}`);
       }
+    }
+    if (m === 'sedler') {
+      await page.evaluate(() => __T.click('.sdsides .chips button', 1)); await page.waitForTimeout(50);
+      await rec.snap(page, 'both-sides');
+      await playRound(page, rec, 'both');
+      await page.evaluate(() => __T.click('.sdsides .chips button', 0)); await page.waitForTimeout(50);
+      await rec.snap(page, 'front');
     }
     if (m === 'tbane') {
       await page.evaluate(() => __T.click('.setswitch [role=radio]', 0)); await page.waitForTimeout(80);   // Geografisk

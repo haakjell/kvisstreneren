@@ -287,6 +287,41 @@
 .mglist li.gap b,.mglist li.gap strong{color:var(--muted)}
 /* ---------- Elver ---------- */
 .elparts{display:flex;justify-content:center;margin:-4px 0 16px}
+/* ---------- Sedlene (Kvisstreneren mini) ---------- */
+/* Kvisstreneren mini: its own section at the bottom of the home page, a heading (.minisec) and low
+   tiles (.mode.mini), with «Flere kommer» (.minisoon) as the last, so the row isn't left half empty.
+   A new mini quiz is a .mode.mini button before .minisoon. */
+.minisec{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:10px;margin:14px 4px -2px}
+.minisec h2{margin:0;font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:800;font-size:1.25rem}
+.minisec h2 b{color:var(--accent)}
+.minisec span{color:var(--muted);font-size:.85rem}
+.mode.mini{flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;min-height:0;padding:10px 14px}
+.mode.mini>div:first-child{width:42px;height:42px}
+.mode.mini>div:first-child svg{width:32px;height:32px}
+.mode.mini strong{font-size:1.05rem}
+.minisoon{display:flex;align-items:center;padding:10px 14px;border-radius:26px;box-shadow:inset 0 0 0 2px var(--line);color:var(--muted);font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:800}
+@container wrap (min-width:760px){
+  #home .minisec{grid-column:span 12;margin:10px 4px -6px}
+  #home .mode.mini,#home .minisoon{grid-column:span 4;padding:10px 16px}
+}
+.minihead{color:var(--accent);font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:800;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;margin-bottom:2px}
+.sdsides{display:flex;justify-content:center;margin:-4px 0 16px}
+/* The note, drawn in the theme's colours; its width follows the real length (sdNote()) */
+.sdnote{position:relative;display:block;max-width:340px;margin:0 auto 10px;border-radius:10px;background:var(--accent);color:var(--accent-ink);box-shadow:0 4px 0 var(--edge-strong);overflow:hidden;font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:800;container-type:inline-size}
+.sdnote.s7{background:var(--accent2);color:var(--accent2-ink)}
+.sdnote::before{content:"";position:absolute;inset:7%;border:2px solid currentColor;border-radius:6px;opacity:.35}
+.sdnote::after{content:"";position:absolute;right:-8%;top:50%;width:46%;aspect-ratio:1;border-radius:50%;transform:translateY(-50%);background:currentColor;opacity:.12}
+.sdnote.s7::after{right:auto;left:12%;width:30%;border-radius:40% 40% 46% 46%}
+.sdnote span{position:absolute;line-height:1}
+.sdval{left:11%;top:13%;font-size:22cqi}
+.sdbank{left:11%;bottom:14%;font-size:5.5cqi;letter-spacing:.12em}
+.sdside{right:11%;top:15%;font-size:5cqi;letter-spacing:.1em;text-transform:uppercase;opacity:.8}
+.sdyear{right:11%;bottom:14%;font-size:5cqi;opacity:.8}
+.sdnote.s7 .sdval{left:auto;right:11%;top:auto;bottom:24%}
+.sdnote.s7 .sdside{right:auto;left:11%}
+.sdnote.s7 .sdbank{left:auto;right:11%;bottom:12%}
+.sdnote.s7 .sdyear{right:auto;left:11%;top:auto;bottom:12%}
+.sdprompt strong{font-size:1.6rem;hyphens:auto}
 /* ---------- Dagens kviss ---------- */
 #dagensApp .tq{margin-bottom:8px}
 .mxmarks{display:flex;justify-content:center;gap:5px;margin:10px 0 14px}
