@@ -729,7 +729,7 @@ men `elQuestion()` er laget slik at en kilde i `MIX` kan bruke den.
 
 Den første i «Kvisstreneren mini»: en liten kviss med få spørsmål. Den heter «Kvisstreneren mini»
 (på nynorsk «Kvisstrenaren mini») over overskriften (`.minihead`). På forsida har mini-kvissene en
-egen bolk nederst: overskriften «Kvisstreneren **mini**» med «Små kvisser, raskt gjort» (`.minisec`),
+egen bolk nederst: overskriften «Kvisstreneren **mini**» (`.minisec`),
 og så lave fliser (`.mode.mini`), to i bredden på mobil og tre på desktop (på smale skjermer står ikonet over navnet, så lange navn får plass). Den siste er en grå
 plassholder, «Flere kommer» (`.minisoon`, ingen knapp), så raden ikke står halvtom. En ny mini-kviss
 er en `<button class="mode mini" data-mode="…">` foran `.minisoon`, og `.minihead` over overskriften

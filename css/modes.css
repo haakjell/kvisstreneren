@@ -294,7 +294,6 @@
 .minisec{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:10px;margin:14px 4px -2px}
 .minisec h2{margin:0;font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:800;font-size:1.25rem}
 .minisec h2 b{color:var(--accent)}
-.minisec span{color:var(--muted);font-size:.85rem}
 .mode.mini{flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;min-height:0;padding:10px 14px}
 .mode.mini>div:first-child{width:42px;height:42px}
 .mode.mini>div:first-child svg{width:32px;height:32px}
