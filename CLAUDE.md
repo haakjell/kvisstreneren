@@ -732,10 +732,9 @@ men `elQuestion()` er laget slik at en kilde i `MIX` kan bruke den.
 Den første i «Kvisstreneren mini»: en liten kviss med få spørsmål. Den heter «Kvisstreneren mini»
 (på nynorsk «Kvisstrenaren mini») over overskriften (`.minihead`). På forsida har mini-kvissene en
 egen bolk nederst: overskriften «Kvisstreneren **mini**» (`.minisec`),
-og så lave fliser (`.mode.mini`), to i bredden på mobil og tre på desktop (på smale skjermer står ikonet over navnet, så lange navn får plass). Den siste er en grå
-plassholder, «Flere kommer» (`.minisoon`, ingen knapp), så raden ikke står halvtom. En ny mini-kviss
-er en `<button class="mode mini" data-mode="…">` foran `.minisoon`, og `.minihead` over overskriften
-i modusen; fyller de raden, kan plassholderen tas bort.
+og så lave fliser (`.mode.mini`), to i bredden på mobil og tre på desktop (på smale skjermer står ikonet over navnet, så lange navn får plass). Det er ingen
+plassholder for de som kommer; en halvfull rad nederst er greit. En ny mini-kviss er en
+`<button class="mode mini" data-mode="…">` etter de andre, og `.minihead` over overskriften i modusen.
 
 Kvissen er motivene på dagens sedler (utgave VIII, «Havet», fra 2017) og de forrige (utgave VII,
 1994–2020), forsiden og baksiden. Bygd som Regjeringen, med «Kviss» og «Pugg» og to spørsmålstyper:
