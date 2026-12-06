@@ -299,6 +299,12 @@
 .mode.mini>div:first-child{width:42px;height:42px}
 .mode.mini>div:first-child svg{width:32px;height:32px}
 .mode.mini strong{font-size:1.05rem}
+/* Narrow: the icon over the name, so long names («Partilederne») fit two in a row */
+@container wrap (max-width:439px){
+  .mode.mini{flex-direction:column;align-items:flex-start;gap:6px}
+  .mode.mini>div:first-child{width:36px;height:36px}
+  .mode.mini>div:first-child svg{width:28px;height:28px}
+}
 .minisoon{display:flex;align-items:center;padding:10px 14px;border-radius:26px;box-shadow:inset 0 0 0 2px var(--line);color:var(--muted);font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:800}
 @container wrap (min-width:760px){
   #home .minisec{grid-column:span 12;margin:10px 4px -6px}
@@ -322,6 +328,14 @@
 .sdnote.s7 .sdbank{left:auto;right:11%;bottom:12%}
 .sdnote.s7 .sdyear{right:auto;left:11%;top:auto;bottom:12%}
 .sdprompt strong{font-size:1.6rem;hyphens:auto}
+/* The other mini quizzes: big letters and numerals in the prompt, and short study rows */
+.naletter strong,.gkletter strong{font-size:3.2rem;min-width:1.6em;padding:6px 22px 10px}
+.gkletter strong{font-family:Georgia,"Times New Roman",serif;font-weight:400}
+.roprompt strong{letter-spacing:.04em;overflow-wrap:anywhere;max-width:100%}
+#greskApp[data-dir="name"] .options button{font-family:Georgia,"Times New Roman",serif;font-size:1.3rem;font-weight:400}
+#greskApp .clist strong{font-family:Georgia,"Times New Roman",serif;font-weight:400}
+.clist.alist{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+.clist.alist strong{font-size:1.4rem}
 /* ---------- Dagens kviss ---------- */
 #dagensApp .tq{margin-bottom:8px}
 .mxmarks{display:flex;justify-content:center;gap:5px;margin:10px 0 14px}

@@ -270,7 +270,7 @@ for (const [cfg, opt] of [['mobile', {}], ['desktop', { width: 1280, height: 900
 }
 
 // Each quiz mode: every radio, a round each, retry, restart, extra switches, the study tab
-const MODES = ['bydel', 'tbane', 'regjering', 'vapen', 'mgp', 'caesar', 'elver', 'sedler'];
+const MODES = ['bydel', 'tbane', 'regjering', 'vapen', 'mgp', 'caesar', 'elver', 'sedler', 'partiledere', 'nato', 'gresk', 'romertall'];
 for (const m of MODES) for (const [cfg, opt] of [['mobile', {}], ['desktop', { width: 1280, height: 900, mobile: false }]]) {
   tests[`mode-${m}-${cfg}`] = async () => {
     const rec = new Rec(`mode-${m}-${cfg}`), page = await newPage(rec.name, { ...opt, url: BASE + '#' + m });
@@ -287,6 +287,20 @@ for (const m of MODES) for (const [cfg, opt] of [['mobile', {}], ['desktop', { w
       if (await page.evaluate(() => __T.click('.card.done .btns .primary'))) { await playRound(page, rec, `r${r}-retry`, 1); }
       await page.evaluate(() => __T.click('.card.done .btns .ghost')); await page.waitForTimeout(50);
       await rec.snap(page, `r${r}-restarted`);
+    }
+    if (!radios.length) {   // one question type only (Partilederne)
+      await playRound(page, rec, 'r0', 0); await rec.shoot(page, 'done');
+      if (await page.evaluate(() => __T.click('.card.done .btns .primary'))) { await playRound(page, rec, 'r0-retry', 1); }
+      await page.evaluate(() => __T.click('.card.done .btns .ghost')); await page.waitForTimeout(50);
+      await rec.snap(page, 'r0-restarted');
+    }
+    if (m === 'romertall') {
+      const chips = await page.evaluate(() => __T.texts('.roranges .chips button'));
+      for (let c = chips.length - 1; c >= 0; c--) {
+        await page.evaluate(c => __T.click('.roranges .chips button', c), c); await page.waitForTimeout(50);
+        await rec.snap(page, `range:${chips[c]}`);
+        if (c !== 1) await playRound(page, rec, `range${c}`);
+      }
     }
     if (m === 'mgp') {
       const chips = await page.evaluate(() => __T.texts('.mgfrom .chips button'));

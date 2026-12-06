@@ -55,6 +55,10 @@
       <button class="mode" data-mode="caesar"><div id="modeCaesarIcon" aria-hidden="true"></div><div><strong>Hotel Cæsar</strong><span data-nn="Kven spelte kven">Hvem spilte hvem</span></div></button>
       <div class="minisec"><h2 data-nn="Kvisstrenaren &lt;b&gt;mini&lt;/b&gt;">Kvisstreneren <b>mini</b></h2><span data-nn="Små kvissar, raskt gjort">Små kvisser, raskt gjort</span></div>
       <button class="mode mini" data-mode="sedler"><div aria-hidden="true"><svg viewBox="0 0 88 88" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="30" width="62" height="36" rx="5" fill="var(--paper)" stroke="var(--ink)" stroke-width="4" transform="rotate(-10 41 48)"/><rect x="16" y="22" width="64" height="38" rx="5" fill="var(--accent)" stroke="var(--ink)" stroke-width="4.5"/><circle cx="48" cy="41" r="10" fill="var(--paper)" stroke="var(--ink)" stroke-width="3.5"/><path d="M23 30h10M63 52h10" stroke="var(--accent-ink)" stroke-width="4" stroke-linecap="round"/></svg></div><div><strong data-nn="Setlane">Sedlene</strong><span data-nn="Motiva på setlane">Motivene på sedlene</span></div></button>
+      <button class="mode mini" data-mode="partiledere"><div aria-hidden="true"><svg viewBox="0 0 88 88" xmlns="http://www.w3.org/2000/svg"><circle cx="44" cy="24" r="11" fill="var(--paper)" stroke="var(--ink)" stroke-width="4.5"/><path d="M26 50c2-9 9-14 18-14s16 5 18 14" fill="var(--paper)" stroke="var(--ink)" stroke-width="4.5" stroke-linejoin="round"/><path d="M18 50h52l-7 26H25z" fill="var(--accent)" stroke="var(--ink)" stroke-width="4.5" stroke-linejoin="round"/><path d="M34 62h20" stroke="var(--accent-ink)" stroke-width="4" stroke-linecap="round"/></svg></div><div><strong data-nn="Partileiarane">Partilederne</strong><span data-nn="Kven leiar partiet?">Hvem leder partiet?</span></div></button>
+      <button class="mode mini" data-mode="nato"><div aria-hidden="true"><svg viewBox="0 0 88 88" xmlns="http://www.w3.org/2000/svg"><rect x="24" y="26" width="34" height="50" rx="7" fill="var(--accent)" stroke="var(--ink)" stroke-width="4.5"/><path d="M50 26V10" stroke="var(--ink)" stroke-width="4.5" stroke-linecap="round"/><rect x="31" y="34" width="20" height="13" rx="3" fill="var(--paper)" stroke="var(--ink)" stroke-width="3.5"/><path d="M33 57h16M33 66h16" stroke="var(--accent-ink)" stroke-width="4" stroke-linecap="round"/><path d="M66 34c4 4 4 12 0 16M72 28c8 7 8 21 0 28" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/></svg></div><div><strong>NATO-alfabetet</strong><span>Alfa, Bravo, Charlie</span></div></button>
+      <button class="mode mini" data-mode="gresk"><div aria-hidden="true"><svg viewBox="0 0 88 88" xmlns="http://www.w3.org/2000/svg"><circle cx="44" cy="44" r="32" fill="var(--accent)"/><path d="M24 64h12v-7a19 19 0 1 1 16 0v7h12" fill="none" stroke="var(--accent-ink)" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></svg></div><div><strong>Det greske alfabetet</strong><span data-nn="Frå alfa til omega">Fra alfa til omega</span></div></button>
+      <button class="mode mini" data-mode="romertall"><div aria-hidden="true"><svg viewBox="0 0 88 88" xmlns="http://www.w3.org/2000/svg"><rect x="12" y="22" width="64" height="44" rx="8" fill="var(--accent)" stroke="var(--ink)" stroke-width="4.5"/><path d="M24 34l14 20M38 34L24 54M48 34v20M58 34v20M68 34v20" stroke="var(--accent-ink)" stroke-width="5" stroke-linecap="round"/></svg></div><div><strong data-nn="Romartal">Romertall</strong><span>MMXXVI er 2026</span></div></button>
       <div class="minisoon" data-nn="Fleire kjem">Flere kommer</div>
     </div>
   </section>
@@ -392,6 +396,129 @@ Dekninga går til morgonen 25. november; namnedagane 26. og 27. november ligg fr
     <div id="sdStudyList"></div>
   </main>
   <p class="note" data-nn="Dagens setlar (utgåve VIII, frå 2017) og dei førre (utgåve VII, 1994–2020). Kjelde: Noregs Bank. Setlane er teikna her, ikkje avbilda.">Dagens sedler (utgave VIII, fra 2017) og de forrige (utgave VII, 1994–2020). Kilde: Norges Bank. Sedlene er tegnet her, ikke avbildet.</p>
+  </div>
+
+  <div id="partiledereApp" hidden>
+  <div class="topbar">
+    <button class="back" data-home data-nn="← Alle kvissar">← Alle kvisser</button>
+    <button type="button" class="qauto" role="switch"></button>
+  </div>
+  <header>
+    <div>
+      <div class="minihead" data-nn="Kvisstrenaren mini">Kvisstreneren mini</div>
+      <h1 data-nn="Partileiarane">Partilederne</h1>
+      <div class="sub" id="plSub" data-nn="Finn partileiaren">Finn partilederen</div>
+    </div>
+    <div class="tabs" role="tablist">
+      <button role="tab" id="plTabQuiz" aria-selected="true">Kviss</button>
+      <button role="tab" id="plTabStudy" aria-selected="false">Pugg</button>
+    </div>
+  </header>
+  <main id="plQuiz"><!-- the quiz card, from makeQuiz() in js/quiz.js --></main>
+  <main id="plStudy" hidden>
+    <div class="studybar">
+      <span data-nn="Trykk på eit parti for å sjå leiaren når namna er skjulte.">Trykk på et parti for å se lederen når navnene er skjult.</span>
+      <button class="ghost" id="plToggle" style="padding:8px 12px" data-nn="Skjul namn">Skjul navn</button>
+    </div>
+    <div id="plStudyList"></div>
+  </main>
+  <p class="note" id="plNote"></p>
+  </div>
+
+  <div id="natoApp" hidden>
+  <div class="topbar">
+    <button class="back" data-home data-nn="← Alle kvissar">← Alle kvisser</button>
+    <button type="button" class="qauto" role="switch"></button>
+  </div>
+  <header>
+    <div>
+      <div class="minihead" data-nn="Kvisstrenaren mini">Kvisstreneren mini</div>
+      <h1>NATO-alfabetet</h1>
+      <div class="sub" id="naSub">Finn ordet</div>
+    </div>
+    <div class="tabs" role="tablist">
+      <button role="tab" id="naTabQuiz" aria-selected="true">Kviss</button>
+      <button role="tab" id="naTabStudy" aria-selected="false">Pugg</button>
+    </div>
+  </header>
+  <div id="naSets" class="setswitch" role="radiogroup" aria-label="Velg spørsmålstype" data-nn-aria-label="Vel spørsmålstype">
+    <button role="radio" id="naSetLetter" aria-checked="true">Bokstav → ord</button>
+    <button role="radio" id="naSetWord" aria-checked="false">Ord → bokstav</button>
+  </div>
+  <main id="naQuiz"><!-- the quiz card, from makeQuiz() in js/quiz.js --></main>
+  <main id="naStudy" hidden>
+    <div class="studybar">
+      <span data-nn="Trykk på ein bokstav for å sjå ordet når orda er skjulte.">Trykk på en bokstav for å se ordet når ordene er skjult.</span>
+      <button class="ghost" id="naToggle" style="padding:8px 12px" data-nn="Skjul orda">Skjul ordene</button>
+    </div>
+    <div id="naStudyList"></div>
+  </main>
+  <p class="note" data-nn="Det internasjonale stavealfabetet, som blir brukt i radiosamband, luftfart og til sjøs. Skrivemåten er den offisielle, med Alfa og Juliett.">Det internasjonale stavealfabetet, som brukes i radiosamband, luftfart og til sjøs. Skrivemåten er den offisielle, med Alfa og Juliett.</p>
+  </div>
+
+  <div id="greskApp" hidden>
+  <div class="topbar">
+    <button class="back" data-home data-nn="← Alle kvissar">← Alle kvisser</button>
+    <button type="button" class="qauto" role="switch"></button>
+  </div>
+  <header>
+    <div>
+      <div class="minihead" data-nn="Kvisstrenaren mini">Kvisstreneren mini</div>
+      <h1>Gresk alfabet</h1>
+      <div class="sub" id="gkSub" data-nn="Finn namnet">Finn navnet</div>
+    </div>
+    <div class="tabs" role="tablist">
+      <button role="tab" id="gkTabQuiz" aria-selected="true">Kviss</button>
+      <button role="tab" id="gkTabStudy" aria-selected="false">Pugg</button>
+    </div>
+  </header>
+  <div id="gkSets" class="setswitch" role="radiogroup" aria-label="Velg spørsmålstype" data-nn-aria-label="Vel spørsmålstype">
+    <button role="radio" id="gkSetLetter" aria-checked="true" data-nn="Bokstav → namn">Bokstav → navn</button>
+    <button role="radio" id="gkSetName" aria-checked="false" data-nn="Namn → bokstav">Navn → bokstav</button>
+  </div>
+  <main id="gkQuiz"><!-- the quiz card, from makeQuiz() in js/quiz.js --></main>
+  <main id="gkStudy" hidden>
+    <div class="studybar">
+      <span data-nn="Trykk på ein bokstav for å sjå namnet når namna er skjulte.">Trykk på en bokstav for å se navnet når navnene er skjult.</span>
+      <button class="ghost" id="gkToggle" style="padding:8px 12px" data-nn="Skjul namna">Skjul navnene</button>
+    </div>
+    <div id="gkStudyList"></div>
+  </main>
+  <p class="note" data-nn="Dei 24 bokstavane i det greske alfabetet, med namna slik dei blir skrivne på norsk, og bokstaven dei svarar til.">De 24 bokstavene i det greske alfabetet, med navnene slik de skrives på norsk, og bokstaven de svarer til.</p>
+  </div>
+
+  <div id="romertallApp" hidden>
+  <div class="topbar">
+    <button class="back" data-home data-nn="← Alle kvissar">← Alle kvisser</button>
+    <button type="button" class="qauto" role="switch"></button>
+  </div>
+  <header>
+    <div>
+      <div class="minihead" data-nn="Kvisstrenaren mini">Kvisstreneren mini</div>
+      <h1 data-nn="Romartal">Romertall</h1>
+      <div class="sub" id="roSub" data-nn="Finn talet">Finn tallet</div>
+    </div>
+    <div class="tabs" role="tablist">
+      <button role="tab" id="roTabQuiz" aria-selected="true">Kviss</button>
+      <button role="tab" id="roTabStudy" aria-selected="false">Pugg</button>
+    </div>
+  </header>
+  <div id="roSets" class="setswitch" role="radiogroup" aria-label="Velg spørsmålstype" data-nn-aria-label="Vel spørsmålstype">
+    <button role="radio" id="roSetRoman" aria-checked="true" data-nn="Romartal → tal">Romertall → tall</button>
+    <button role="radio" id="roSetNumber" aria-checked="false" data-nn="Tal → romartal">Tall → romertall</button>
+  </div>
+  <div id="roRangesBox" class="sdsides roranges" role="group" aria-label="Velg tallene" data-nn-aria-label="Vel tala">
+    <div class="chips" id="roRanges"></div>
+  </div>
+  <main id="roQuiz"><!-- the quiz card, from makeQuiz() in js/quiz.js --></main>
+  <main id="roStudy" hidden>
+    <div class="studybar">
+      <span data-nn="Trykk på eit teikn for å sjå talet når tala er skjulte.">Trykk på et tegn for å se tallet når tallene er skjult.</span>
+      <button class="ghost" id="roToggle" style="padding:8px 12px" data-nn="Skjul tala">Skjul tallene</button>
+    </div>
+    <div id="roStudyList"></div>
+  </main>
+  <p class="note" data-nn="Tala frå 1 til 3999, skrivne på vanleg måte, med IV for 4 og CM for 900.">Tallene fra 1 til 3999, skrevet på vanlig måte, med IV for 4 og CM for 900.</p>
   </div>
 
   <div id="regjeringApp" hidden>
@@ -907,6 +1034,8 @@ Dekninga går til morgonen 25. november; namnedagane 26. og 27. november ligg fr
 <script src="data/flagg.js"></script>
 <script src="data/elver.js"></script>
 <script src="data/sedler.js"></script>
+<script src="data/partiledere.js"></script>
+<script src="data/alfabeter.js"></script>
 <script src="data/ads.js"></script>
 <script src="data/paper-logo.js"></script>
 <script src="js/modes/vapen.js"></script>
@@ -921,6 +1050,10 @@ Dekninga går til morgonen 25. november; namnedagane 26. og 27. november ligg fr
 <script src="js/modes/hovedsteder.js"></script>
 <script src="js/modes/elver.js"></script>
 <script src="js/modes/sedler.js"></script>
+<script src="js/modes/partiledere.js"></script>
+<script src="js/modes/nato.js"></script>
+<script src="js/modes/gresk.js"></script>
+<script src="js/modes/romertall.js"></script>
 <script src="js/prep.js"></script>
 <script src="js/dagens.js"></script>
 <script src="js/ads.js"></script>

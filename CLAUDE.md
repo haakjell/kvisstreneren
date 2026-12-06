@@ -59,7 +59,7 @@ noen få ny `index.html` med gamle skript; en oppdatering av sida retter det.
 
 ## Struktur
 
-Sida har en forside (`#home`) med nedtelling til neste kviss og én knapp per modus, og fjorten
+Sida har en forside (`#home`) med nedtelling til neste kviss og én knapp per modus, og atten
 moduser. I tillegg er det innstillingene (`#settings`), som åpnes med tannhjulet til høyre for
 tittelen på forsida — se «Innstillinger». Tabellen står i samme rekkefølge som knappene på forsida.
 
@@ -79,6 +79,10 @@ tittelen på forsida — se «Innstillinger». Tabellen står i samme rekkefølg
 | `mgp` | `js/modes/mgp.js` | `data/mgp.js` | Melodi Grand Prix: vinnere og årstall — se under |
 | `caesar` | `js/modes/caesar.js` | `data/caesar.js`, `data/caesar-img.js` | Hotel Cæsar: roller og skuespillere — se under |
 | `sedler` | `js/modes/sedler.js` | `data/sedler.js` | Sedlene (Kvisstreneren mini): motivene på dagens og de forrige sedlene — se under |
+| `partiledere` | `js/modes/partiledere.js` | `data/partiledere.js` | Partilederne (mini): lederne av partiene på Stortinget — se under |
+| `nato` | `js/modes/nato.js` | `data/alfabeter.js` | NATO-alfabetet (mini) — se under |
+| `gresk` | `js/modes/gresk.js` | `data/alfabeter.js` | Det greske alfabetet (mini) — se under |
+| `romertall` | `js/modes/romertall.js` | — | Romertall (mini): tallene lages, ikke lagres — se under |
 
 Hver modus melder seg på selv med `addMode(navn, open)` nederst i fila si. Navnet gir alt annet:
 seksjonen i markupen er `#<navn>App`, adressen er `#<navn>`, og knappen på forsida har
@@ -129,7 +133,7 @@ En modus gir motoren spørsmål på én felles form, beskrevet øverst i `quiz.j
 HTML i boksen (`prompt()`), eventuelt ny HTML etter svaret (`reveal()`), alternativene som
 `{label, ok, info}`, faktateksten og raden i lista over bom. Hver
 modus har én funksjon som lager et spørsmål — `vQuestion()`, `bQuestion()`, `tQuestion()`,
-`rgQuestion()`, `cQuestion()`, `mgQuestion()`, `fgQuestion()`, `hsQuestion()`, `elQuestion()`, `sdQuestion()` — og den brukes både av modusens egen kviss (via
+`rgQuestion()`, `cQuestion()`, `mgQuestion()`, `fgQuestion()`, `hsQuestion()`, `elQuestion()`, `sdQuestion()`, `plQuestion()`, `naQuestion()`, `gkQuestion()`, `roQuestion()` — og den brukes både av modusens egen kviss (via
 `ask`) og av kilden i `MIX`. Det modusen selv gjør, er å lage stokken (`newDeck`), valgene øverst
 og «Pugg».
 
@@ -240,6 +244,7 @@ hver hovedfeature etter den, og PATCH for hver commit mellom dem:
 | 2.8.0 | | Kvissposten: avisvisningen av preppen, med sider å bla i |
 | 2.9.0 | | Avishylla: alle preppene som avisutgaver, etter kvissen til neste prepp |
 | 2.10.0 | | Sedlene, den første i «Kvisstreneren mini», med en egen bolk på forsida |
+| 2.11.0 | | Fire nye i «Kvisstreneren mini»: Partilederne, NATO-alfabetet, Det greske alfabetet og Romertall |
 
 Tagger finnes bare fra 2.4.4. Får MINOR et nytt nummer, legg det til i tabellen.
 
@@ -725,7 +730,7 @@ men `elQuestion()` er laget slik at en kilde i `MIX` kan bruke den.
 Den første i «Kvisstreneren mini»: en liten kviss med få spørsmål. Den heter «Kvisstreneren mini»
 (på nynorsk «Kvisstrenaren mini») over overskriften (`.minihead`). På forsida har mini-kvissene en
 egen bolk nederst: overskriften «Kvisstreneren **mini**» med «Små kvisser, raskt gjort» (`.minisec`),
-og så lave fliser (`.mode.mini`), to i bredden på mobil og tre på desktop. Den siste er en grå
+og så lave fliser (`.mode.mini`), to i bredden på mobil og tre på desktop (på smale skjermer står ikonet over navnet, så lange navn får plass). Den siste er en grå
 plassholder, «Flere kommer» (`.minisoon`, ingen knapp), så raden ikke står halvtom. En ny mini-kviss
 er en `<button class="mode mini" data-mode="…">` foran `.minisoon`, og `.minihead` over overskriften
 i modusen; fyller de raden, kan plassholderen tas bort.
@@ -751,6 +756,36 @@ og motivene skjules med «Skjul motivene».
 Kilde: Norges Banks sider om dagens sedler og om utgave VII (desember 2026). Det finnes ikke noe
 skript. Modusen er ikke med i Dagens kviss, men `sdQuestion()` er laget slik at en kilde i `MIX`
 kan bruke den.
+
+## De andre mini-kvissene
+
+Fire til i «Kvisstreneren mini», alle bygd som Sedlene (`makeQuiz()`, «Kviss» og «Pugg», «Auto»,
+`.minihead`), og ingen av dem med i Dagens kviss.
+
+**Partilederne** (`partiledere.js`, prefiks `pl`): partiet vises (kortnavn og navn), velg lederen blant
+seks. Bare én spørsmålstype, så ingen valg øverst. En runde er alle partiene. Portrettet vises etter
+svaret, som i Regjeringens «Post → statsråd» (`WM()` med `?width=320`; fjernes om det ikke laster).
+«Pugg» viser partiene med portrett, og navnene skjules med «Skjul navn».
+- `PARTILEDERE` (`data/partiledere.js`) — én rad per parti på Stortinget (valget 2025), etter antall
+  mandater: `k` kortnavnet, `p` partiet (`L()`), `n` lederen, `s` leder siden (år), `f` portrettet på
+  Commons (Wikidata P18). `PL_ASOF` står i teksten under kortet. Sjekket mot Wikidata og no.wikipedia
+  (desember 2026). Ingen skript: **får et parti ny leder**, rett raden og `PL_ASOF` for hånd.
+
+**NATO-alfabetet** (`nato.js`, `na`): «Bokstav → ord» og «Ord → bokstav», ti om gangen, alle bokstavene
+før noen gjentas. `NATO` (`data/alfabeter.js`): `c` bokstaven, `w` ordet i den offisielle skrivemåten
+(Alfa, Juliett), og eventuelt `f` en merknad.
+
+**Det greske alfabetet** (`gresk.js`, `gk`; overskriften er «Gresk alfabet»): «Bokstav → navn» og
+«Navn → bokstav», ti om gangen. Bokstavene vises som stor og liten sammen («Σ σ, ς»), i Georgia.
+`GRESK` (samme fil): `u` stor, `l` liten, `n` navnet slik det skrives på norsk (alfa, my, ny, khi …),
+`t` bokstaven den svarer til, og eventuelt `f` en merknad (`L()`).
+
+**Romertall** (`romertall.js`, `ro`; nynorsk «Romartal»): «Romertall → tall» og «Tall → romertall».
+Tallene trekkes med `rnd()`, ikke fra en liste, fra utvalget i chipene: 1–100, Årstall (1000–2030,
+standard) og Alle (1–3999), som huskes i `localStorage` under `romertallRange`. Feilalternativene
+skiller seg fra svaret i ett siffer, byttet med et som er lett å blande (`RO_LIKE`: 4 og 6, 9 og 4 …),
+så de ser like troverdige ut. Etter svaret står tallet delt opp (MCMXCIV = M (1000) + CM (900) + …).
+«Pugg» viser tegnene, de seks som trekkes fra, reglene og noen årstall.
 
 ## Regjeringen
 
@@ -1080,7 +1115,7 @@ Etter en endring, fra reporoten:
 for f in js/*.js js/modes/*.js data/*.js tools/*.mjs tools/regression/*.mjs; do node --check "$f" || echo "FEIL i $f"; done
 ```
 
-Det fanger syntaksfeil. Kjør også regresjonstesten under, og se selv i nettleseren: forsida, alle fjorten modusene, innstillingene (og gjerne debug-sida), både
+Det fanger syntaksfeil. Kjør også regresjonstesten under, og se selv i nettleseren: forsida, alle atten modusene, innstillingene (og gjerne debug-sida), både
 bokmål og nynorsk, både lys og mørk modus (følger `prefers-color-scheme`, eller valget i innstillingene), og gjerne et par fargetemaer. Knappen for hjemskjermen vises bare
 med mobilemulering (berøring) i utviklerverktøyene. Reklamen og knappen for risting testes både
 smalt (under 1100 px) og bredt (utenom onsdag 19–22).
@@ -1090,7 +1125,7 @@ smalt (under 1100 px) og bredt (utenom onsdag 19–22).
 `tools/regression/` er et Playwright-oppsett som kjører gjennom hele sida bare via grensesnittet
 (ingen interne funksjonsnavn), og lagrer et øyeblikksbilde etter hvert steg: markup, synlig tekst,
 fokus, adresse og `localStorage`, pluss skjermbilder. Det spiller alle modusene med alle
-spørsmålstypene, alle anagrammene på kartet (med feil svar og tilbakegesten), Flagg (begge retninger, flere verdensdeler og tilbakegesten), Hovedsteder, Elver (alle delene av verden), Sedlene (begge sidene), «Pugg»-fanene og tastaturet, avisa og avishylla (med og uten avis), 78 runder av Dagens kviss på ulike datoer, skjermer
+spørsmålstypene, alle anagrammene på kartet (med feil svar og tilbakegesten), Flagg (begge retninger, flere verdensdeler og tilbakegesten), Hovedsteder, Elver (alle delene av verden), Sedlene (begge sidene), de fire andre mini-kvissene (Romertall med alle utvalgene), «Pugg»-fanene og tastaturet, avisa og avishylla (med og uten avis), 78 runder av Dagens kviss på ulike datoer, skjermer
 og karttyper (samme dato skal alltid gi samme spørsmål), fortsettelse etter oppdatering, rekke, innstillingene (også fargetemaet og en runde uten automatisk videre),
 stengt onsdag kveld, uten nett og som lokal fil, reklamen, hele sida på nynorsk (valgt i innstillingene),
 «Auto» i kvissene, Bommedatabasen, reparasjonen av nedtellingen etter sesongpausen, og at nedtellingen og preppen følger
