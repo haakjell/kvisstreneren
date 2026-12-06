@@ -68,7 +68,7 @@ tittelen på forsida — se «Innstillinger». Tabellen står i samme rekkefølg
 | `prep` | `js/prep.js` | `#prepSource` i `index.html`, `data/prep-archive.js` | Ukas prepp og avishylla — se under |
 | `dagens` | `js/dagens.js` | — | Dagens kviss: blandede spørsmål fra de andre modusene (`MIX`) — se under |
 | `anagram` | `js/modes/anagram.js` | `data/anagram.js` | Anagram: kjendiser med bokstavene stokket om, på et kart med skattekister der alle går samme vei — se under |
-| `kryssord` | `js/modes/kryssord.js` | `data/kryssord.js` | Kryssord: kryssord med blandede spørsmål fra de andre modusene, med hjelp — se under |
+| `kryssord` | `js/modes/kryssord.js` | `data/kryssord.js` | Dritvanskelig kryssord: kryssord med blandede spørsmål fra de andre modusene, med hjelp — se under |
 | `bom` | `js/modes/bom.js` | `data/bom.js` | Bommedatabasen™: spørsmålene vi har bomma på — se under |
 | `flagg` | `js/modes/flagg.js` | `data/flagg.js` | Flagg: alle landene i verden, per verdensdel, og Antarktis — se under |
 | `hovedsteder` | `js/modes/hovedsteder.js` | `data/flagg.js` | Hovedsteder: landene i Flagg og hovedstedene deres — se under |
@@ -940,7 +940,8 @@ Modusen er ikke med i Dagens kviss: den har ingen svaralternativer, og rekkeføl
 
 ## Kryssord
 
-Kryssord med blandede spørsmål fra alle modusene (hovedsteder, elver, MGP, Hotel Cæsar,
+Heter «Dritvanskelig kryssord» (nynorsk «Dritvanskeleg kryssord») på forsideknappen og i overskriften;
+modusen, filene og nøkkelen heter fortsatt `kryssord`. Kryssord med blandede spørsmål fra alle modusene (hovedsteder, elver, MGP, Hotel Cæsar,
 bydelene …), ikke ett tema per kryssord, laget med et skript (se under). Modusen har to sider, som Anagram: en liste med én flis per
 kryssord (`#krListView`), med et lite bilde av rutenettet som fylles etter hvert, og status («Ikke
 begynt», «17 av 54 bokstaver», «Løst», «Løst med hjelp»; løste i `--accent`, påbegynte i
