@@ -1,0 +1,12 @@
+# Ekstra ord til tools/make-kryssord.mjs, i tillegg til dem skriptet henter fra dataene.
+# Én linje per ord: SVAR|kategori|hint på bokmål|hint på nynorsk (sløyfes når det er likt).
+# Svaret med store bokstaver, likt på begge språk. Faktaene skal være sjekket.
+TSJAD|flagg|Flagget er nesten likt Romanias|Flagget er nesten likt flagget til Romania
+NEPAL|flagg|Det eneste landet med et flagg som ikke er firkantet|Det einaste landet med eit flagg som ikkje er firkanta
+JAPAN|flagg|Rød sirkel på hvit bunn|Raud sirkel på kvit botn
+LIBANON|flagg|Har et seder på flagget|Har ei seder på flagget
+KYPROS|flagg|Øyrike med et kart over øya på flagget|Øyrike med eit kart over øya på flagget
+GLOMMA|elv|Norges lengste elv|Den lengste elva i Noreg
+VOLGA|elv|Europas lengste elv|Den lengste elva i Europa
+NILEN|elv|Verdens lengste elv|Den lengste elva i verda
+TØYEN|tbane|T-banestasjon som linje 5 passerer to ganger|T-banestasjon som linje 5 passerer to gonger

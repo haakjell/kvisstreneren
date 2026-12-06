@@ -50,8 +50,8 @@
   #home .adslot[data-fmt="banner"]{order:-1;margin:0}
   .home h1{font-size:3rem}
   #home .mode[data-mode="prep"],#home .mode[data-mode="dagens"]{grid-column:span 3;min-height:200px}
-  #home .mode[data-mode="anagram"],#home .mode[data-mode="bom"]{grid-column:span 6;padding:14px 18px}
-  #home .mode:not([data-mode="prep"],[data-mode="dagens"],[data-mode="anagram"],[data-mode="bom"]){grid-column:span 4}
+  #home .mode[data-mode="anagram"],#home .mode[data-mode="kryssord"],#home .mode[data-mode="bom"]{grid-column:span 4;padding:14px 18px}
+  #home .mode:not([data-mode="prep"],[data-mode="dagens"],[data-mode="anagram"],[data-mode="kryssord"],[data-mode="bom"]){grid-column:span 4}
 }
 /* With a mouse, a tile lifts a little under the pointer */
 @media (hover:hover){
@@ -417,10 +417,10 @@
 .hslist .ans{display:block;font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:800;font-size:1.1rem}
 /* ---------- Anagram ---------- */
 /* Under Ukas prepp and Dagens kviss: a low strip across the whole row, laid out sideways (Anagram,
-   the bommedatabase) */
-.mode[data-mode="anagram"],.mode[data-mode="bom"]{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:flex-start;min-height:0;padding:10px 16px}
-.mode[data-mode="anagram"]>div:first-child,.mode[data-mode="bom"]>div:first-child{width:46px;height:46px}
-.mode[data-mode="anagram"]>div:first-child svg,.mode[data-mode="bom"]>div:first-child svg{width:36px;height:36px}
+   Kryssord, the bommedatabase) */
+.mode[data-mode="anagram"],.mode[data-mode="kryssord"],.mode[data-mode="bom"]{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:flex-start;min-height:0;padding:10px 16px}
+.mode[data-mode="anagram"]>div:first-child,.mode[data-mode="kryssord"]>div:first-child,.mode[data-mode="bom"]>div:first-child{width:46px;height:46px}
+.mode[data-mode="anagram"]>div:first-child svg,.mode[data-mode="kryssord"]>div:first-child svg,.mode[data-mode="bom"]>div:first-child svg{width:36px;height:36px}
 /* The map: a road winding up from «Start», a stop per anagram, and a cloud for those to come.
    The road is drawn in a stretched SVG (x in %, y in px), the stops and labels are placed over it. */
 .agmap{position:relative;border-radius:28px;background:var(--paper);box-shadow:0 5px 0 var(--edge);overflow:hidden}
@@ -501,6 +501,56 @@
 /* The question's picture, map or name pops in (quiz.js); not for those who ask for less motion.
    Last, so it wins over the .pop rules of every mode above. */
 @media (prefers-reduced-motion:reduce){.shield.pop svg,.shield.pop img,.omap.pop svg,.tmap.pop svg,.cprompt.pop strong,.fgflag.pop img{animation:none}}
+/* ---------- Kryssord ---------- */
+/* The list: a tile per crossword, with a small picture of its grid; solved ones in the accent,
+   begun ones in accent2 */
+.krtiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.krtile{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:14px;border:0;border-radius:24px;font:inherit;text-align:left;color:var(--ink);background:var(--paper);box-shadow:0 4px 0 var(--edge);cursor:pointer}
+.krtile:active{transform:translateY(2px);box-shadow:0 2px 0 var(--edge)}
+.krtile strong{margin-top:10px;font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:800;font-size:1.15rem}
+.krtile span:last-child{color:var(--muted);font-size:.85rem;font-weight:600}
+.krtile.cur{background:var(--accent2);color:var(--accent2-ink)}
+.krtile.done{background:var(--accent);color:var(--accent-ink);box-shadow:0 4px 0 var(--edge-strong)}
+.krtile.cur span:last-child,.krtile.done span:last-child{color:inherit;opacity:.9}
+.krmini{display:grid;grid-template-columns:repeat(var(--w),1fr);gap:1px;width:66px}
+.krmini i{aspect-ratio:1;border-radius:1px;background:var(--tint)}
+.krmini i.b{background:none}
+.krmini i.f{background:var(--accent)}
+.krtile.cur .krmini i:not(.b){background:var(--paper)} .krtile.cur .krmini i.f{background:var(--accent)}
+.krtile.done .krmini i:not(.b){background:var(--accent-ink)}
+@media (prefers-reduced-motion:reduce){.krtile:active{transform:none}}
+/* The crossword: the grid in a card, the letters scaled to the cell size (cqi). The input that
+   takes the keyboard sits invisible over the current cell. */
+.krcard{padding:12px}
+.krgrid{position:relative;display:grid;grid-template-columns:repeat(var(--w),minmax(0,1fr));gap:3px;container-type:inline-size}
+.krcell{position:relative;display:grid;place-items:center;aspect-ratio:1;border-radius:clamp(3px,1.2cqi,8px);background:var(--tint);cursor:pointer;
+  font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:800;font-size:calc(100cqi / var(--w) * .52);line-height:1;user-select:none;-webkit-user-select:none}
+.krnum{position:absolute;top:1px;left:3px;font-family:"Figtree",system-ui,sans-serif;font-size:max(8px,calc(100cqi / var(--w) * .22));font-weight:700;opacity:.75}
+.krcell.inword{background:var(--accent2);color:var(--accent2-ink)}
+.krcell.cur{background:var(--accent);color:var(--accent-ink);box-shadow:0 3px 0 var(--edge-strong)}
+.krcell.bad .krch{color:var(--bad-text);text-decoration:line-through}
+.krcell.bad:not(.cur){background:var(--bad-soft)}
+.krcell.shown::after{content:"";position:absolute;top:0;right:0;border-style:solid;border-width:0 9px 9px 0;border-color:transparent var(--ink) transparent transparent;border-top-right-radius:inherit;opacity:.6}
+.krboard.solved .krcell{background:var(--accent);color:var(--accent-ink)}
+.krinput{position:absolute;pointer-events:none;width:calc(100% / var(--w));height:calc(100% / var(--h));margin:0;padding:0;border:0;opacity:0;font-size:16px;color:transparent;background:none;caret-color:transparent}
+/* The clue you're at, with the previous and next; the help; the lists */
+.krclue{display:flex;align-items:center;gap:10px;min-height:60px;box-sizing:border-box;margin-top:14px;padding:8px;border-radius:20px;background:var(--accent);color:var(--accent-ink);box-shadow:0 4px 0 var(--edge-strong)}
+.krclue button{flex:none;width:44px;height:44px;padding:0;border:0;border-radius:14px;font-size:1.4rem;line-height:1;color:inherit;background:var(--on-accent);cursor:pointer}
+.krcluetext{flex:1;min-width:0;line-height:1.25}
+.krhelp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.krhelp button{min-height:44px;padding:6px;font-weight:700;font-size:.9rem}
+.krfeedback{min-height:0;margin-top:12px}
+.krfeedback:empty{display:none}
+.krlists{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:14px}
+.krlists section{padding:12px 14px;border-radius:22px;background:var(--paper);box-shadow:0 4px 0 var(--edge)}
+.krlists h3{margin:0 0 6px;font-size:1rem}
+.krlists ol{margin:0;padding:0;list-style:none}
+.krlists button{display:block;width:100%;margin:0;padding:5px 6px;border:0;border-radius:8px;box-shadow:none;font:inherit;font-size:.92rem;line-height:1.3;text-align:left;color:var(--ink);background:none;cursor:pointer}
+.krlists button.full{color:var(--muted);text-decoration:line-through}
+.krlists button.on{background:var(--accent2);color:var(--accent2-ink);text-decoration:none}
+.krboard.solved .krclue,.krboard.solved .krhelp{display:none}
+.krdone{margin-top:16px}
+
 /* ---------- Innstillinger ---------- */
 .settings h2{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:800;font-size:1.2rem;margin:26px 0 10px}
 .settings>h2:first-child,.settings>.setrow:first-child>h2,.settings>[hidden]:first-child+h2{margin-top:0}

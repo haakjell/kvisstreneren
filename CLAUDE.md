@@ -59,7 +59,7 @@ noen få ny `index.html` med gamle skript; en oppdatering av sida retter det.
 
 ## Struktur
 
-Sida har en forside (`#home`) med nedtelling til neste kviss og én knapp per modus, og atten
+Sida har en forside (`#home`) med nedtelling til neste kviss og én knapp per modus, og nitten
 moduser. I tillegg er det innstillingene (`#settings`), som åpnes med tannhjulet til høyre for
 tittelen på forsida — se «Innstillinger». Tabellen står i samme rekkefølge som knappene på forsida.
 
@@ -68,6 +68,7 @@ tittelen på forsida — se «Innstillinger». Tabellen står i samme rekkefølg
 | `prep` | `js/prep.js` | `#prepSource` i `index.html`, `data/prep-archive.js` | Ukas prepp og avishylla — se under |
 | `dagens` | `js/dagens.js` | — | Dagens kviss: blandede spørsmål fra de andre modusene (`MIX`) — se under |
 | `anagram` | `js/modes/anagram.js` | `data/anagram.js` | Anagram: kjendiser med bokstavene stokket om, på et kart med skattekister der alle går samme vei — se under |
+| `kryssord` | `js/modes/kryssord.js` | `data/kryssord.js` | Kryssord: kryssord med blandede spørsmål fra de andre modusene, med hjelp — se under |
 | `bom` | `js/modes/bom.js` | `data/bom.js` | Bommedatabasen™: spørsmålene vi har bomma på — se under |
 | `flagg` | `js/modes/flagg.js` | `data/flagg.js` | Flagg: alle landene i verden, per verdensdel, og Antarktis — se under |
 | `hovedsteder` | `js/modes/hovedsteder.js` | `data/flagg.js` | Hovedsteder: landene i Flagg og hovedstedene deres — se under |
@@ -110,7 +111,7 @@ fast tidspunkt: `addMode('<navn>', open, {newUntil:'2026-10-14 19:00'})` — nor
 `ÅÅÅÅ-MM-DD TT:MM`. `renderNewTags()` i `app.js` setter inn eller fjerner merket (`.newtag` i
 `modes.css`) hver gang forsida vises og når klokka er spurt på nytt, etter serverens klokke (se
 «Tid»). Merket forsvinner av seg selv; `newUntil` kan bli stående, men rydd den gjerne bort
-neste gang du er i fila. Nå: Elver, til onsdag 4. november 2026 kl. 19.
+neste gang du er i fila. Nå: Kryssord, til onsdag 13. januar 2027 kl. 19.
 
 ### Spillmotoren
 
@@ -245,6 +246,7 @@ hver hovedfeature etter den, og PATCH for hver commit mellom dem:
 | 2.9.0 | | Avishylla: alle preppene som avisutgaver, etter kvissen til neste prepp |
 | 2.10.0 | | Sedlene, den første i «Kvisstreneren mini», med en egen bolk på forsida |
 | 2.11.0 | | Fire nye i «Kvisstreneren mini»: Partilederne, NATO-alfabetet, Det greske alfabetet og Romertall |
+| 2.12.0 | | Kryssord |
 
 Tagger finnes bare fra 2.4.4. Får MINOR et nytt nummer, legg det til i tabellen.
 
@@ -261,7 +263,7 @@ Sida er tegnet som «bento»: store, runde flater i fargetemaets farger, uten st
 faner og fliser har ingen ramme, men en mørkere kant under seg (`box-shadow: 0 4px 0 var(--edge)`;
 fargede flater `--edge-strong`), og knappene synker ned på kanten når de trykkes. Forsida er et
 rutenett med to kolonner: Ukas prepp (i `--accent2`) og Dagens kviss (i `--ink`) som store fliser
-øverst, Anagram og Bommedatabasen som lave striper over hele bredden under dem, så de andre modusene (fra Flagg, Hovedsteder og Elver) som små fliser, og nedtellingen i `--accent` over. Nederst står
+øverst, Anagram, Kryssord og Bommedatabasen som lave striper over hele bredden under dem, så de andre modusene (fra Flagg, Hovedsteder og Elver) som små fliser, og nedtellingen i `--accent` over. Nederst står
 «Kvisstreneren mini», en egen bolk med lave fliser — se «Sedlene». Ikonene på forsida er
 tegnet i temaets farger (`--ink`, `--accent`, `--paper`, på `--tint`), også bydelskartet og
 Hotel Cæsar-logoen, som tegnes i skriptene. Ny CSS: bruk fargevariablene, aldri faste farger.
@@ -275,7 +277,7 @@ bredere enn skjermen. Sjekk nye moduser på 320 og 360 px.
 **Forsida på desktop.** Når sida får minst 760 px (en container-spørring på `.wrap`, så det går etter
 bredden sida faktisk får, også med sidekolonnene med reklame), blir forsida ett rutenett med tolv
 kolonner (bolken øverst i `modes.css`): tittelen øverst, nedtellingen ved siden av Ukas prepp og
-Dagens kviss, Anagram og Bommedatabasen side om side, og de andre modusene tre i hver rad. `.modes`
+Dagens kviss, Anagram, Kryssord og Bommedatabasen side om side, og de andre modusene tre i hver rad. `.modes`
 er da `display: contents`, så knappene står i samme rutenett som nedtellingen, og `order` løfter
 tittelen over den. En «Sponset»-annonse tar fortsatt en hel rad; med `grid-auto-flow: row dense`
 fyller flisene etter den raden den ellers ville latt halvtom, og annonsen havner under dem. Med mus
@@ -937,6 +939,81 @@ linja under overskriften viser hvor mange man har løst.
 
 Modusen er ikke med i Dagens kviss: den har ingen svaralternativer, og rekkefølgen er fast.
 
+## Kryssord
+
+Kryssord med blandede spørsmål fra alle modusene (hovedsteder, elver, MGP, Hotel Cæsar,
+bydelene …), ikke ett tema per kryssord, laget med et skript (se under). Modusen har to sider, som Anagram: en liste med én flis per
+kryssord (`#krListView`), med et lite bilde av rutenettet som fylles etter hvert, og status («Ikke
+begynt», «17 av 54 bokstaver», «Løst», «Løst med hjelp»; løste i `--accent`, påbegynte i
+`--accent2`), og selve kryssordet på en egen side (`#krPlayView`) med egen historikkoppføring, så
+tilbakegesten og «← Alle kryssordene» går tilbake til lista. Kryssordene kan løses i hvilken
+rekkefølge man vil. Modusen er ikke med i Dagens kviss.
+
+- **Skrivingen:** man trykker på en rute for å skrive i den, og trykker igjen for å bytte retning.
+  Bokstavene går inn i ett usynlig tekstfelt som ligger over ruta (`.krinput`, med
+  `pointer-events:none`, så trykket går til ruta), så telefonens eget tastatur kommer opp. Feltet
+  holder alltid et null-bredde-mellomrom, så en sletting synes som at det forsvinner, også på
+  Android-tastaturer som ikke sender `Backspace`. Når et ord er fullt, går det videre til neste ord
+  med tomme ruter. På PC: piltastene (første trykk på tvers bytter retning), Tab/Enter til neste ord
+  (Shift for forrige), Delete. Over hintlistene står hintet man er på, med ‹ › for forrige og neste,
+  og et trykk på et hint i lista går dit. Hint der alle rutene er fylt, strekes over.
+- **Hjelpen:** «Vis feil» markerer bokstavene som er feil (rødt, til man skriver over dem), «Vis
+  bokstav» og «Vis ord» fyller inn ruta eller ordet man står på. Viste ruter får en liten trekant i
+  hjørnet og kan ikke skrives over. Har man brukt noen av dem, står kryssordet som «Løst med hjelp».
+- **Løst:** når alle bokstavene stemmer, blir rutenettet fylt i `--accent`, og det står «Riktig!»
+  — som i Anagram ingen poeng. Er alle rutene fylt men noe er feil, står det at «Vis feil» viser hva.
+  Under: «Neste kryssord» (det neste som ikke er løst) og «Alle kryssordene».
+
+Fremgangen lagres i `localStorage` under `kryssord`, per id: `{f, s, h, d}` — bokstavene (én per
+rute i rutenettet, `.` for ingen), rutene som er vist, `h:1` om hjelpen er brukt og `d:1` når det
+er løst.
+
+`krBoard(root, k, opts)` tegner ett kryssord med hintstripa, hjelpen og hintlistene inn i et element,
+og lagrer i den samme nøkkelen, så det samme kryssordet kan vises et annet sted (tanken er
+Kvissposten) og være i takt med modusen. `krInfo(k)` regner ut nummereringen (rad for rad, som i
+en avis), løsningen per rute og ordene per rute.
+
+- `KRYSSORD` (`data/kryssord.js`) — ett kryssord per rad, i rekkefølgen alle får dem: `id` (lagres
+  med fremgangen, så den må aldri endres; nye legges til nederst), `w` og `h` (rutenettets bredde og
+  høyde), og `words`, der hvert ord har `x` og `y` (første rute, fra øverst til venstre, fra 0), `d`
+  (`'a'` vannrett, `'d'` loddrett), `a` svaret med store bokstaver og `c` hintet (`L()` der bokmål
+  og nynorsk er ulike). Svaret er det samme på begge språk, så egennavn er best. Nummereringen
+  skrives ikke inn; den regnes ut.
+- **Sjekk et kryssord** med `node tools/check-kryssord.mjs`: at ordene er innenfor rutenettet,
+  at bokstavene stemmer der ordene krysser, at alle bokstaver som står inntil hverandre er ord i
+  lista, at ordene henger sammen, at ingen rad eller kolonne er tom, og at alle hintene finnes på
+  begge språk. Det skriver også antallet kryss.
+
+### Slik lager du nye kryssord
+
+Kryssordene lages med et skript, ikke for hånd, fra reporoten:
+
+```bash
+node tools/make-kryssord.mjs --count 3 --words 16 --size 10 --seconds 25 --append
+```
+
+Ordene og hintene hentes fra dataene i de andre modusene, så det er det samme som sida lærer bort:
+hovedstedene og landene i `FLAGG` («Hovedstaden i Mali», «Landet med hovedstaden Praha»), elvene i
+`ELVER` (med en kjent by bare den elva renner gjennom), artistene med ettordsnavn i `MGP`,
+rollenes fornavn og skuespillernes etternavn i `CAESAR` (`top:1`), statsrådenes etternavn i
+`STATSRAD`, bydelene og T-banestasjonene (med stasjonene på hver side). I tillegg kommer ordene i
+`tools/kryssord-ord.txt` (`SVAR|kategori|bokmål|nynorsk`), som går foran. Ord som allerede står i
+`data/kryssord.js`, brukes ikke igjen. Ingen gruppe tar mer enn en firedel av et kryssord
+(hovedstedene og landene er én gruppe), så hintene blir blandet.
+
+Søket er et strålesøk (beam search): det holder de beste halvferdige kryssordene (`--beam`, 30),
+legger til hvert ord som kan krysse dem, og rangerer etter kryss, bokstaver og hvor stort rutenettet
+er; så begynner det på nytt til tiden (`--seconds`) er ute, og beholder det beste. `--size` er det
+største antallet ruter bortover og nedover (10 passer på telefon), `--words` antallet ord. `--seed`
+gir en annen start, men siden tiden avgjør hvor mange forsøk som rekker å kjøre, blir ikke to kjøringer
+helt like. Med 16 ord på 10×10 blir det rundt 20–23 kryss og 60–65 % fylte ruter. Uten `--append`
+skriver det bare ut kryssordene.
+
+Les gjennom hintene etterpå: skriptet vet ikke hva som er kjent nok, og et ord kan ha fått et rart
+hint (rett ting i hintet som blir galt, rett det i skriptet, ikke i `data/kryssord.js`, så det ikke
+kommer igjen). Kjør `check-kryssord.mjs`, og se dem i nettleseren. Er ett kryssord publisert, rør det
+ikke: legg nye til nederst.
+
 ## Nedtellingen
 
 Øverst på forsida (`#countdown`) står en nedtelling til neste kviss, onsdag kl. 19. Den vises
@@ -1115,7 +1192,7 @@ Etter en endring, fra reporoten:
 for f in js/*.js js/modes/*.js data/*.js tools/*.mjs tools/regression/*.mjs; do node --check "$f" || echo "FEIL i $f"; done
 ```
 
-Det fanger syntaksfeil. Kjør også regresjonstesten under, og se selv i nettleseren: forsida, alle atten modusene, innstillingene (og gjerne debug-sida), både
+Det fanger syntaksfeil. Kjør også regresjonstesten under, og se selv i nettleseren: forsida, alle nitten modusene, innstillingene (og gjerne debug-sida), både
 bokmål og nynorsk, både lys og mørk modus (følger `prefers-color-scheme`, eller valget i innstillingene), og gjerne et par fargetemaer. Knappen for hjemskjermen vises bare
 med mobilemulering (berøring) i utviklerverktøyene. Reklamen og knappen for risting testes både
 smalt (under 1100 px) og bredt (utenom onsdag 19–22).
@@ -1125,7 +1202,7 @@ smalt (under 1100 px) og bredt (utenom onsdag 19–22).
 `tools/regression/` er et Playwright-oppsett som kjører gjennom hele sida bare via grensesnittet
 (ingen interne funksjonsnavn), og lagrer et øyeblikksbilde etter hvert steg: markup, synlig tekst,
 fokus, adresse og `localStorage`, pluss skjermbilder. Det spiller alle modusene med alle
-spørsmålstypene, alle anagrammene på kartet (med feil svar og tilbakegesten), Flagg (begge retninger, flere verdensdeler og tilbakegesten), Hovedsteder, Elver (alle delene av verden), Sedlene (begge sidene), de fire andre mini-kvissene (Romertall med alle utvalgene), «Pugg»-fanene og tastaturet, avisa og avishylla (med og uten avis), 78 runder av Dagens kviss på ulike datoer, skjermer
+spørsmålstypene, alle anagrammene på kartet (med feil svar og tilbakegesten), Kryssord (skriving, tastene, hjelpen og et helt kryssord), Flagg (begge retninger, flere verdensdeler og tilbakegesten), Hovedsteder, Elver (alle delene av verden), Sedlene (begge sidene), de fire andre mini-kvissene (Romertall med alle utvalgene), «Pugg»-fanene og tastaturet, avisa og avishylla (med og uten avis), 78 runder av Dagens kviss på ulike datoer, skjermer
 og karttyper (samme dato skal alltid gi samme spørsmål), fortsettelse etter oppdatering, rekke, innstillingene (også fargetemaet og en runde uten automatisk videre),
 stengt onsdag kveld, uten nett og som lokal fil, reklamen, hele sida på nynorsk (valgt i innstillingene),
 «Auto» i kvissene, Bommedatabasen, reparasjonen av nedtellingen etter sesongpausen, og at nedtellingen og preppen følger
@@ -1158,7 +1235,7 @@ forskjeller mellom to commits.
 Skjermbilder som bare skiller seg med kantutjevning (maks 8 i fargeforskjell), regnes som like.
 `compare.mjs` viser de første forskjellene per test med litt tekst rundt; `--max N` viser flere.
 Testen klikker seg fram med vanlige klasser (`.options`, `.card.done`, `.qnext`, `[role=tab]`,
-`.setswitch` …) og leser `MGP`, `CAESAR` og `ANAGRAMS` for å finne riktige svar. Endres de, må
+`.setswitch` …) og leser `MGP`, `CAESAR`, `ANAGRAMS` og `KRYSSORD` for å finne riktige svar. Endres de, må
 `tools/regression/run.mjs` følge med. Legg til nye tester der når en ny modus eller funksjon
 kommer.
 
@@ -1172,6 +1249,8 @@ Alle kjøres fra reporoten med `node`. Ingen av dem trengs for at sida skal virk
 | `tools/update-tbane.mjs` | Henter linjene fra Entur og skriver `data/tbane.js` | «T-banen» |
 | `tools/update-ruter-map.mjs` | Finner navnene på Ruters linjekart og skriver `data/ruter-map.js` | «T-banen» |
 | `tools/update-caesar-images.mjs` | Henter bilder fra Hotel Cæsar-wikien og skriver `data/caesar-img.js` | «Hotel Cæsar» |
+| `tools/make-kryssord.mjs` | Lager tette kryssord fra dataene og legger dem til i `data/kryssord.js` | «Kryssord» |
+| `tools/check-kryssord.mjs` | Sjekker kryssordene i `data/kryssord.js` | «Kryssord» |
 | `tools/make-paper-logo.py` | Tegner avishodet «Kvisspoſten» og skriver `data/paper-logo.js` (Python, med fonttools og uharfbuzz) | «Avisvisningen» |
 | `tools/regression/` | Regresjonstesten (Playwright) | «Testing» |
 

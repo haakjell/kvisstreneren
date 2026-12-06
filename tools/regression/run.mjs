@@ -198,7 +198,7 @@ function split(name, parts) {
   });
 }
 // Started first, so no long test is left running alone at the end
-const SLOW = ['anagram', 'dagens', 'ads', 'nynorsk', 'flagg', 'hovedsteder', 'home', 'settings', 'season', 'clock'];
+const SLOW = ['anagram', 'kryssord', 'dagens', 'ads', 'nynorsk', 'flagg', 'hovedsteder', 'home', 'settings', 'season', 'clock'];
 
 for (const [cfg, opt] of [['mobile', {}], ['desktop', { width: 1280, height: 900, mobile: false }]]) {
   tests['home-' + cfg] = async () => {
@@ -728,6 +728,54 @@ for (const [cfg, opt] of [['mobile', {}], ['desktop', { width: 1280, height: 900
     await page.evaluate(() => __T.click('.boextra summary')); await page.waitForTimeout(30);
     await rec.snap(page, 'media'); await rec.shoot(page, 'media');
     await page.evaluate(() => __T.click('.back')); await page.waitForTimeout(100); await rec.snap(page, 'back');
+    rec.save(); await page.context().close();
+  };
+}
+
+// Kryssord: the list, a crossword's page, typing (with backspace, the arrow keys, a turn by tapping
+// the same cell, Tab to the next word and a clue in the list), «Vis feil», «Vis bokstav» and «Vis ord»,
+// back with the back gesture and the button, the progress after a reload, number 2 solved by
+// typing, «Neste kryssord» and the home button; on both screens and in nynorsk with the dark theme.
+// Reads KRYSSORD for the answers.
+for (const [cfg, opt] of [['mobile', {}], ['desktop', { width: 1280, height: 900, mobile: false }], ['nynorsk', { storage: { lang: 'nn', theme: 'dark' } }]]) {
+  tests['kryssord-' + cfg] = async () => {
+    const rec = new Rec('kryssord-' + cfg), page = await newPage(rec.name, opt);
+    await page.evaluate(() => __T.click('.mode[data-mode=kryssord]')); await page.waitForTimeout(100);
+    await rec.snap(page, 'list'); await rec.shoot(page, 'list');
+    const open = async (i, label) => { await page.click(`.krtile >> nth=${i}`); await page.waitForTimeout(80); await rec.snap(page, label); };
+    await open(0, 'open'); await rec.shoot(page, 'open');
+    await page.keyboard.type('abc'); await rec.snap(page, 'typed');
+    await page.keyboard.press('Backspace'); await rec.snap(page, 'backspace');
+    await page.keyboard.press('ArrowDown'); await rec.snap(page, 'arrow-turn');
+    await page.keyboard.press('ArrowDown'); await rec.snap(page, 'arrow-move');
+    await page.keyboard.press('Tab'); await rec.snap(page, 'tab');
+    await page.click('.krcell.cur'); await rec.snap(page, 'tap-turn');
+    await page.click('.krlists button >> nth=2'); await page.keyboard.type('x'); await rec.snap(page, 'clue-list');
+    await page.click('[data-help=bad]'); await rec.snap(page, 'show-wrong'); await rec.shoot(page, 'show-wrong');
+    await page.click('[data-help=cell]'); await rec.snap(page, 'show-cell');
+    await page.click('[data-help=word]'); await rec.snap(page, 'show-word'); await rec.shoot(page, 'show-word');
+    await page.goBack(); await page.waitForTimeout(100); await rec.snap(page, 'back-gesture');
+    await page.reload(); await page.waitForTimeout(150); await rec.snap(page, 'reloaded');
+    await open(0, 'again'); await page.click('#krBack'); await page.waitForTimeout(100);
+    // Number 2, every word typed in from its first empty cell
+    await open(1, 'open-2');
+    const n = await page.evaluate(() => KRYSSORD[1].words.length);
+    for (let i = 0; i < n; i++) {
+      const r = await page.evaluate(i => {
+        const k = KRYSSORD[1], o = k.words[i], letters = [...o.a];
+        const cells = letters.map((_, j) => (o.y + (o.d === 'd' ? j : 0)) * k.w + o.x + (o.d === 'a' ? j : 0));
+        const ch = c => document.querySelector(`#krBoard .krcell[data-c="${c}"] .krch`).textContent;
+        const j = cells.findIndex(c => !ch(c));
+        const b = [...document.querySelectorAll('#krBoard .krlists button')].findIndex(b => b.textContent.includes(`${o.c} (${letters.length})`));
+        return { b, word: j < 0 ? '' : letters.slice(j).join('') };
+      }, i);
+      if (!r.word || await page.$('#krBoard.solved')) continue;
+      await page.click(`#krBoard .krlists button >> nth=${r.b}`); await page.keyboard.type(r.word.toLowerCase());
+    }
+    await page.waitForTimeout(80); await rec.snap(page, 'solved'); await rec.shoot(page, 'solved');
+    await page.click('#krNextPuzzle'); await page.waitForTimeout(80); await rec.snap(page, 'next');
+    await page.click('#krBack'); await page.waitForTimeout(100); await rec.snap(page, 'back-button'); await rec.shoot(page, 'list-after');
+    await page.evaluate(() => __T.click('.back')); await page.waitForTimeout(100); await rec.snap(page, 'home', true);
     rec.save(); await page.context().close();
   };
 }
