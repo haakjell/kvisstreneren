@@ -4,7 +4,7 @@ const $=id=>document.getElementById(id);
 
 // The version, shown at the bottom of the settings. Raise it in every push to main; the workflow in
 // .github/workflows/tag-version.yml reads this line and tags the commit v<VERSION>.
-const VERSION='2.9.1';
+const VERSION='2.9.2';
 const REPO_URL='https://github.com/haakjell/kvisstreneren';
 
 // localStorage can be missing or refuse (private mode, blocked site data): reads then give null
@@ -87,8 +87,12 @@ const osloDay=t=>new Date(osloWall(t)).toISOString().slice(0,10);
 // ('YYYY-MM-DD', at QUIZ_START), is set: then it counts down to that, and runs as usual from there.
 // No quiz is on during the break. Next season's end: a new SEASON_OFF, and SEASON_ON back to null.
 const SEASON_OFF='2026-11-25 22:00', SEASON_ON=null;
-// Test switch: ?pause puts the page in the break now, broken; ?pause=YYYY-MM-DD as if that were SEASON_ON
-const SEASON_TEST=new URLSearchParams(location.search).get('pause');
+// Test switches: ?pause puts the page in the break now, broken; ?pause=YYYY-MM-DD as if that were
+// SEASON_ON. ?repair plays the repair of the broken countdown (countdown.js) on every load, as if
+// SEASON_ON had just been set: to its date (?repair=YYYY-MM-DD), else a Wednesday six weeks ahead.
+const SEASON_Q=new URLSearchParams(location.search), SEASON_REPAIR=SEASON_Q.has('repair');
+const seasonSoon=()=>{ const d=new Date(Date.now()+42*864e5); d.setUTCDate(d.getUTCDate()+(QUIZ_DAY-d.getUTCDay()+7)%7); return d.toISOString().slice(0,10); };
+const SEASON_TEST=SEASON_REPAIR?(SEASON_Q.get('repair')||seasonSoon()):SEASON_Q.get('pause');
 const SEASON_NEXT=SEASON_TEST===null?SEASON_ON:/^\d{4}-\d\d-\d\d$/.test(SEASON_TEST)?SEASON_TEST:null;
 const seasonOnAt=now=>osloAt(SEASON_NEXT+' '+String(QUIZ_START).padStart(2,'0')+':00',now);
 // 'on' (the weekly quiz), 'broken' (break, next date unknown) or 'waiting' (break, next date set)

@@ -13,7 +13,7 @@ function goMode(m){
     $('home').querySelector('.hometitle').before($('countdown'));   // back from Anagram's chest page, if it was there
     renderPrep();   // the button's text; the page may have been open since before the quiz
     renderNewTags();
-  } else MODES[m].open();
+  } else { MODES[m].open(); if($('seasonSheet').open) $('seasonSheet').close(); }   // the notice from the countdown's repair
   syncAuto();
   $('countdown').after($('adTop'));
   if(adsOn()) fillAds();   // new ads on every page

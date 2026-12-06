@@ -11,6 +11,9 @@ const DB_FLAGS=[
   {q:'pause', what:L('Sesongpausen nå: den ødelagte nedtellingen, og preppen og onsdagskvelden som i pausen. Med en dato telles det ned til den, som når SEASON_ON er satt (core.js).',
                      'Sesongpausen no: den øydelagde nedteljinga, og preppen og onsdagskvelden som i pausen. Med ein dato blir det talt ned til den, som når SEASON_ON er sett (core.js).'),
    links:['?pause','?pause=2027-01-13']},
+  {q:'repair', what:L('Reparasjonen av den ødelagte nedtellingen, som første gang sida vises etter at SEASON_ON er satt, og driftsmeldingen etterpå. Spilles hver gang, og lagrer ingenting. Med en dato telles det ned til den, ellers til en onsdag om seks uker.',
+                      'Reparasjonen av den øydelagde nedteljinga, som første gong sida blir vist etter at SEASON_ON er sett, og driftsmeldinga etterpå. Blir spelt kvar gong, og lagrar ingenting. Med ein dato blir det talt ned til den, elles til ein onsdag om seks veker.'),
+   links:['?repair','?repair=2027-01-13']},
 ];
 
 const dbEsc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));

@@ -894,6 +894,21 @@ og fra da går alt som før. Ved neste sesongslutt: ny `SEASON_OFF` og `SEASON_O
 `seasonState()` gir `'on'`, `'broken'` eller `'waiting'`. **Testbryter:** `?pause` viser pausen nå, med
 den ødelagte nedtellingen, og `?pause=ÅÅÅÅ-MM-DD` som om `SEASON_ON` var satt til den datoen.
 
+**Reparasjonen.** Første gang nedtellingen vises på forsida etter at `SEASON_ON` er satt, blir den
+reparert (`cdRepair()` i `countdown.js`, bolken nederst i `countdown.css`): røyken dør ut, en lysbue
+går nedover sprekken med gnister som spruter, sprekken lukkes bak den og grenene forsvinner når den
+passerer, og bak den ligger en sveisesøm som gløder og kjøles. Så svinger boksen rett, lander, og
+tallene blinker over til den ekte tida. Etterpå (ikke over animasjonen) kommer en driftsmelding nederst
+på skjermen, `#seasonSheet` (`.svcnote`, ikke modal): «Driftsmelding · Løst — Nedtellingen er
+reparert», om en «teknisk svikt på nedtellingen» fra `SEASON_OFF` og en «profesjonell
+nedtellingsreparatør», i stiv bedriftsprosa, «Hilsen Quiztrainer GmbH». Den lukkes med «Greit» eller
+når man går til en annen side. Det spilles én gang per dato: `seasonFixed` i `localStorage` får verdien
+av `SEASON_ON`, så neste pause spiller den igjen. Er man ikke på forsida, står nedtellingen ødelagt til
+man kommer dit. Sveisesømmen står i nedtellingen (bak tallene, klassen `seamed`) til sesongen begynner.
+Reparasjonen spilles også med `prefers-reduced-motion`, bevisst: den er selve hendelsen. **Testbryter:** `?repair`
+spiller reparasjonen hver gang sida lastes, og lagrer ingenting; `?repair=ÅÅÅÅ-MM-DD` teller ned til den
+datoen, uten dato til en onsdag om seks uker.
+
 I ristetida (se «Reklame») dirrer boksen kort (0,3 s, klassen `tick`) hver gang sekundet teller
 ned; den siste timen før kvissen rister den kraftigere hele tiden (klassen `rumble`). Begge slås av med
 `prefers-reduced-motion`. Ristingen kan skrus av — se «Reklame».
@@ -990,7 +1005,7 @@ som er bredere når preppen eller forsida vises.
 ## Debug-sida
 
 En skjult side (`#debugApp`, `js/debug.js`, bolken «Debug» i `modes.css`) med alle testbryterne i
-adressen (nå `?pause`) og lenker til dem (hva de gjør, ligger bak en pil), lenker til alle
+adressen (nå `?pause` og `?repair`) og lenker til dem (hva de gjør, ligger bak en pil), lenker til alle
 modusene, klokkene (serverens og enhetens), om kvissen pågår, og alt som er
 lagret i `localStorage`, med en knapp for å slette hver nøkkel eller alt.
 
@@ -1043,7 +1058,7 @@ fokus, adresse og `localStorage`, pluss skjermbilder. Det spiller alle modusene 
 spørsmålstypene, alle anagrammene på kartet (med feil svar og tilbakegesten), Flagg (begge retninger, flere verdensdeler og tilbakegesten), Hovedsteder, Elver (alle delene av verden), «Pugg»-fanene og tastaturet, avisa og avishylla (med og uten avis), 78 runder av Dagens kviss på ulike datoer, skjermer
 og karttyper (samme dato skal alltid gi samme spørsmål), fortsettelse etter oppdatering, rekke, innstillingene (også fargetemaet og en runde uten automatisk videre),
 stengt onsdag kveld, uten nett og som lokal fil, reklamen, hele sida på nynorsk (valgt i innstillingene),
-«Auto» i kvissene, Bommedatabasen, og at nedtellingen og preppen følger
+«Auto» i kvissene, Bommedatabasen, reparasjonen av nedtellingen etter sesongpausen, og at nedtellingen og preppen følger
 serverens klokke når enheten tar feil. `Math.random`, klokka, serverdatoen og alle eksterne bilder
 og fonter er låst, så to kjøringer av samme kode gir identisk resultat. Trenger Playwright (Chromium), og
 Python med Pillow for å sammenligne skjermbilder.
