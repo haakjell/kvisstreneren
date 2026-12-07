@@ -79,6 +79,7 @@ const INIT = () => {
       const a = T.app(); if (!a) return 'none';
       const o = [...a.querySelectorAll('.options')].find(x => T.vis(x) && x.querySelector('button:not(:disabled)'));
       if (o) return 'options';
+      if ([...a.querySelectorAll('.qinput')].some(f => T.vis(f) && !f.querySelector('input').disabled)) return 'input';
       if ([...a.querySelectorAll('.card.done')].some(T.vis)) return 'done';
       return 'none';
     },
@@ -98,6 +99,15 @@ const INIT = () => {
       if (st === 'options') {
         const bs = [...[...a.querySelectorAll('.options')].find(T.vis).querySelectorAll('button')];
         const b = bs[step % bs.length]; how = 'pick:' + b.textContent; b.click();
+      } else if (st === 'input') {
+        // Romertall: right on even steps (in small letters every fourth), wrong on odd ones
+        const f = [...a.querySelectorAll('.qinput')].find(T.vis), box = T.card().querySelector('.cprompt');
+        const shown = box.querySelector('strong').textContent, isRoman = /^[IVXLCDM]+$/.test(shown);
+        const R = [[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']];
+        const toR = n => R.reduce((s, [v, r]) => { while (n >= v) { s += r; n -= v; } return s; }, '');
+        const n = isRoman ? [...Array(4000).keys()].find(k => toR(k) === shown) : +shown, m = step % 2 ? n + 1 : n;
+        let v = isRoman ? String(m) : toR(m); if (step % 4 === 2) v = v.toLowerCase();
+        f.querySelector('input').value = v; how = 'type:' + v; f.querySelector('button').click();
       } else return { before, how: 'state:' + st };
       const after = T.snap();
       const act = [...a.querySelectorAll('.card .btns .primary')].find(T.vis);
@@ -170,7 +180,7 @@ class Rec {
 }
 
 async function waitReady(page) {
-  await page.waitForFunction(() => window.__T && ['options', 'done'].includes(__T.state()), null, { timeout: 5000 }).catch(() => {});
+  await page.waitForFunction(() => window.__T && ['options', 'input', 'done'].includes(__T.state()), null, { timeout: 5000 }).catch(() => {});
 }
 
 // Play until the done card shows; records before/after of each answer.
@@ -344,8 +354,14 @@ for (const m of MODES) for (const [cfg, opt] of [['mobile', {}], ['desktop', { w
       await page.evaluate(() => __T.click('.switch[role=switch]')); await page.waitForTimeout(50);
       await rec.snap(page, 'pics-on');
     }
-    // keyboard: 1..6 and Enter
+    // keyboard: 1..6 and Enter (Romertall: typed into the field, which has the focus, and Enter)
     await page.evaluate(() => __T.click('.setswitch [role=radio]', 0)); await page.waitForTimeout(80);
+    if (m === 'romertall') {
+      await rec.snap(page, 'key-focus');
+      await page.keyboard.type('12'); await rec.snap(page, 'key-typed');
+      await page.keyboard.press('Enter'); await page.waitForTimeout(30); await rec.snap(page, 'key-sent');
+      await page.keyboard.press('Enter'); await page.waitForTimeout(30); await rec.snap(page, 'key-next');
+    }
     await page.evaluate(() => document.activeElement && document.activeElement.blur());
     await page.keyboard.press('2'); await rec.snap(page, 'key-2');
     await page.keyboard.press('Enter'); await page.waitForTimeout(30); await rec.snap(page, 'key-enter');

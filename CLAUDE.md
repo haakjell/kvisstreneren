@@ -132,7 +132,9 @@ står bevisst ikke ved fanene: der blir det for trangt på telefon med lange tit
 
 En modus gir motoren spørsmål på én felles form, beskrevet øverst i `quiz.js`: spørsmålstekst,
 HTML i boksen (`prompt()`), eventuelt ny HTML etter svaret (`reveal()`), alternativene som
-`{label, ok, info}`, faktateksten og raden i lista over bom. Hver
+`{label, ok, info}`, faktateksten og raden i lista over bom. I stedet for alternativer kan et
+spørsmål ha `input` (Romertall): da skrives svaret i et tekstfelt (`.qinput`) og sendes med «Svar»
+eller Enter, `input.check()` avgjør om det er riktig, og tastene 1–6 gjør ingenting. Hver
 modus har én funksjon som lager et spørsmål — `vQuestion()`, `bQuestion()`, `tQuestion()`,
 `rgQuestion()`, `cQuestion()`, `mgQuestion()`, `fgQuestion()`, `hsQuestion()`, `elQuestion()`, `sdQuestion()`, `plQuestion()`, `naQuestion()`, `gkQuestion()`, `roQuestion()` — og den brukes både av modusens egen kviss (via
 `ask`) og av kilden i `MIX`. Det modusen selv gjør, er å lage stokken (`newDeck`), valgene øverst
@@ -773,9 +775,12 @@ svaret, som i Regjeringens «Post → statsråd» (`WM()` med `?width=320`; fjer
   Commons (Wikidata P18). `PL_ASOF` står i teksten under kortet. Sjekket mot Wikidata og no.wikipedia
   (desember 2026). Ingen skript: **får et parti ny leder**, rett raden og `PL_ASOF` for hånd.
 
-**NATO-alfabetet** (`nato.js`, `na`): «Bokstav → ord» og «Ord → bokstav», ti om gangen, alle bokstavene
+**NATO-alfabetet** (`nato.js`, `na`): bokstaven vises, velg ordet blant seks, ti om gangen; bare én spørsmålstype, alle bokstavene
 før noen gjentas. `NATO` (`data/alfabeter.js`): `c` bokstaven, `w` ordet i den offisielle skrivemåten
-(Alfa, Juliett), og eventuelt `f` en merknad.
+(Alfa, Juliett), `x` fem oppdiktede ord på samme bokstav, og eventuelt `f` en merknad. Feilalternativene er ordene i `x`, så forbokstaven ikke røper svaret: blant dem er ordene fra
+det britisk-amerikanske alfabetet før 1956 (Able, Baker …, `NATO_OLD`) og feilstavingene Alpha,
+Juliet og Whisky (`NATO_MISSPELT`), og velger man en av dem, står det hva den er. Nye ord i `x` må
+begynne på bokstaven og ikke være et ord i NATO-alfabetet.
 
 **Det greske alfabetet** (`gresk.js`, `gk`; overskriften er «Gresk alfabet»): «Bokstav → navn» og
 «Navn → bokstav», ti om gangen. Bokstavene vises som stor og liten sammen («Σ σ, ς»), i Georgia.
@@ -784,9 +789,12 @@ før noen gjentas. `NATO` (`data/alfabeter.js`): `c` bokstaven, `w` ordet i den 
 
 **Romertall** (`romertall.js`, `ro`; nynorsk «Romartal»): «Romertall → tall» og «Tall → romertall».
 Tallene trekkes med `rnd()`, ikke fra en liste, fra utvalget i chipene: 1–100, Årstall (1000–2030,
-standard) og Alle (1–3999), som huskes i `localStorage` under `romertallRange`. Feilalternativene
-skiller seg fra svaret i ett siffer, byttet med et som er lett å blande (`RO_LIKE`: 4 og 6, 9 og 4 …),
-så de ser like troverdige ut. Etter svaret står tallet delt opp (MCMXCIV = M (1000) + CM (900) + …).
+standard) og Alle (1–3999), som huskes i `localStorage` under `romertallRange`. Det er ingen
+svaralternativer: svaret skrives i et tekstfelt (`input` i spillmotoren, se «Spillmotoren»), med
+talltastatur for tallet. Romertall godtas med små bokstaver og mellomrom, men bare skrevet på vanlig
+måte (`roParse()`: IIII og VX er feil, og det står at det ikke er vanlig skrivemåte). Skriver man
+et annet gyldig tall, står det hva det er (MCMXCV = 1995). Etter svaret står tallet delt opp
+(MCMXCIV = M (1000) + CM (900) + …).
 «Pugg» viser tegnene, de seks som trekkes fra, reglene og noen årstall.
 
 ## Regjeringen

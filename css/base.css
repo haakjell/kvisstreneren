@@ -110,6 +110,14 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 .options button.right{background:var(--ok);color:var(--ok-ink);font-weight:800;box-shadow:0 4px 0 var(--edge-strong)}
 .options button.wrong{background:var(--bad);color:var(--bad-ink);box-shadow:0 4px 0 var(--edge-strong)}
 .options button.dim{opacity:.45}
+/* A typed answer (Romertall): the field and «Svar» in place of the options */
+.qinput{display:flex;gap:8px}
+.qinput input{flex:1;min-width:0;font:inherit;font-weight:700;font-size:1.2rem;padding:12px 14px;border-radius:18px;border:0;background:var(--paper2);color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+.qinput input:focus{outline:none;box-shadow:inset 0 0 0 2px var(--accent)}
+.qinput input.ok{background:var(--ok);color:var(--ok-ink);box-shadow:none;opacity:1}
+.qinput input.no{background:var(--bad);color:var(--bad-ink);box-shadow:none;opacity:1}
+.qinput input:disabled{-webkit-text-fill-color:currentColor}
+.qinput button{flex:none}
 @media (prefers-reduced-motion:reduce){button.primary:active,button.ghost:active,.options button:active:not(:disabled){transform:none}}
 .feedback{min-height:3.2em;margin-top:16px;text-align:center}
 .feedback .verdict{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:800;font-size:1.4rem}

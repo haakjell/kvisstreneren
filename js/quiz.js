@@ -5,6 +5,7 @@
 // A question is
 //   {q, head?, src?, cls, prompt(box), redraw?(box), reveal?(r, box), opts:[{label, ok, info?}],
 //    answer?, fact, miss}
+// or, typed instead of picked, input:{check(v), mode?, hint?, info?(v)} in place of opts.
 // q is the question, head HTML above the box (T-banen's line and direction), src an addition to
 // the counter ("· Bydelene"), and prompt() the HTML of the box, which gets the class cls. prompt()
 // runs before opts are read, so a question may fill opts in there: T-banen picks options that the
@@ -13,6 +14,9 @@
 // «Det var <answer>», answer defaulting to the right option's label, and the picked option's info
 // goes before fact. miss (a string, or a function for HTML that can change) is the inside of the
 // row in the list of misses.
+// With input the answer is typed in a text field and sent with «Svar» (or Enter): check(v) says if
+// the text is right, mode is the field's inputmode ('numeric', or text by default), hint its
+// placeholder, and info(v) a line before fact on a wrong answer. answer is then required.
 //
 // Options:
 //   ask(item, i)  turns an item of the deck into a question when it is shown (default: the item is one)
@@ -44,6 +48,7 @@ function makeQuiz(mount, o={}){
       <div class="qbox"></div>
       ${o.qFirst?'':`<div class="q" id="${qid}"></div>`}
       <div class="options" role="group" aria-labelledby="${qid}"></div>
+      <form class="qinput" hidden><input type="text" aria-labelledby="${qid}" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done"><button class="primary">Svar</button></form>
       <div class="feedback" aria-live="polite"></div>
       <div class="btns"><button class="primary qnext" hidden>Neste</button></div>
     </section>
@@ -57,6 +62,7 @@ function makeQuiz(mount, o={}){
     </section>`);
   const el=s=>root.querySelector(s);
   const play=el('.qplay'), done=el('.qdone'), head=el('.qhead'), box=el('.qbox'), qEl=el('.q'), opts=el('.options');
+  const form=el('.qinput'), field=form.querySelector('input'), send=form.querySelector('button');
   const feedback=el('.feedback'), next=el('.qnext');
   const count=el('.qcount'), score=el('.qscore'), bar=el('.bar i'), missEl=done.querySelector('.'+list);
   let deck=[], asked=[], pos=0, marks='', cur=null, answered=false, last=null, timer=null;
@@ -85,7 +91,19 @@ function makeQuiz(mount, o={}){
     score.textContent=L(`${right()} riktige`,`${right()} rette`);
     bar.style.width=`${pos/deck.length*100}%`;
     feedback.innerHTML=''; next.hidden=true;
-    opts.innerHTML=q.opts.map((x,k)=>`<button data-k="${k}">${x.label}</button>`).join('');
+    opts.hidden=!!q.input; form.hidden=!q.input;
+    opts.innerHTML=q.input?'':q.opts.map((x,k)=>`<button data-k="${k}">${x.label}</button>`).join('');
+    if(q.input){
+      field.value=''; field.className=''; field.disabled=send.disabled=false;
+      field.inputMode=q.input.mode||'text'; field.placeholder=q.input.hint||'';
+      field.focus({preventScroll:true});
+    }
+  }
+  function submit(){
+    const v=field.value.trim(); if(answered||!cur||!cur.input||!v) return;
+    const ok=!!cur.input.check(v);
+    field.className=ok?'ok':'no'; field.disabled=send.disabled=true;
+    resolve(ok, ok?L('Riktig!','Rett!'):`Det var ${cur.answer}`, ok||!cur.input.info?'':cur.input.info(v), {ok,pick:{label:v}});
   }
   function pick(k){
     if(answered) return;
@@ -128,6 +146,7 @@ function makeQuiz(mount, o={}){
   const actions={retry:()=>start(shuffle(missedAt().map(i=>deck[i]))), restart:()=>start(o.newDeck()), ...o.actions};
   done.addEventListener('click',e=>{ const b=e.target.closest('[data-act]'); if(b) actions[b.dataset.act](); });
   next.addEventListener('click',advance);
+  form.addEventListener('submit',e=>{ e.preventDefault(); submit(); });
   opts.addEventListener('click',e=>{ const b=e.target.closest('button'); if(b) pick(+b.dataset.k); });
 
   const api={
@@ -147,12 +166,13 @@ function makeQuiz(mount, o={}){
     reshow(){ if(!cur) return; if(!answered){ show(); return; } api.redrawBox(); },
     active:()=>!!cur&&!play.closest('[hidden]'),
     key(e){
-      if(!answered&&/^[1-6]$/.test(e.key)){ const b=opts.children[+e.key-1]; if(b) pick(+b.dataset.k); }
+      if(cur.input){ if(answered&&e.key==='Enter'&&document.activeElement!==next){ e.preventDefault(); advance(); } }
+      else if(!answered&&/^[1-6]$/.test(e.key)){ const b=opts.children[+e.key-1]; if(b) pick(+b.dataset.k); }
       else if(answered&&e.key==='Enter'&&document.activeElement!==next){ e.preventDefault(); advance(); }
     }
   };
   quizzes.push(api);
   return api;
 }
-// 1–6 picks an option, Enter goes on after an answer, in whichever quiz is on screen
+// 1–6 picks an option (unless the answer is typed), Enter goes on after an answer, in whichever quiz is on screen
 document.addEventListener('keydown',e=>{ const z=quizzes.find(z=>z.active()); if(z) z.key(e); });

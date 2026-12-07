@@ -1,8 +1,7 @@
 // ---------- Romertall (Kvisstreneren mini) ----------
 // Two question types: a roman numeral → the number, and a number → the roman numeral. The numbers are
 // drawn, not stored, from the range in the chips: small numbers, years or anything from 1 to 3999.
-// The wrong options differ from the answer in one digit, by the mistakes people make (IV and VI,
-// IX and XI), so they look as plausible as the answer.
+// The answer is typed, not picked: a numeral counts in small letters too, but only written the usual way.
 const RO_DECK=10;
 const RO_RANGES={small:{n:L('1–100','1–100'),lo:1,hi:100},years:{n:L('Årstall','Årstal'),lo:1000,hi:2030},all:{n:L('Alle','Alle'),lo:1,hi:3999}};
 let roMode='roman', roRange='years';
@@ -20,30 +19,31 @@ function roParts(n){
   return parts.join(' + ');
 }
 const roRand=(lo,hi)=>lo+Math.floor(rnd()*(hi-lo+1));
-// One digit changed to one people mix it up with
-const RO_LIKE={0:[1,5],1:[2,0],2:[1,3],3:[2,4],4:[6,5,3],5:[4,6],6:[4,7],7:[6,8],8:[7,9],9:[4,8,1]};
-function roWrong(n,lo,hi){
-  const digits=String(n).split('').map(Number), set=new Set();
-  digits.forEach((d,k)=>RO_LIKE[d].forEach(x=>{
-    const m=+digits.map((y,j)=>j===k?x:y).join(''); if(m>=Math.max(1,lo)&&m<=hi&&m!==n) set.add(m);
-  }));
-  let out=shuffle([...set]).slice(0,5);
-  for(let t=0;out.length<5&&t<200;t++){ const m=roRand(Math.max(1,n-20),n+20); if(m!==n&&m>=1&&m<=3999&&!out.includes(m)) out.push(m); }
-  return out;
+// A typed numeral, if it is written the usual way (IIII and VX are not), else 0
+function roParse(s){
+  s=s.toUpperCase().replace(/\s+/g,''); if(!/^[IVXLCDM]+$/.test(s)) return 0;
+  const val={I:1,V:5,X:10,L:50,C:100,D:500,M:1000};
+  const n=[...s].reduce((t,c,i)=>t+(val[c]<(val[s[i+1]]||0)?-val[c]:val[c]),0);
+  return n>0&&n<4000&&roRoman(n)===s?n:0;
 }
+const roNum=s=>/^\d+$/.test(s.replace(/[\s.]/g,''))?+s.replace(/[\s.]/g,''):0;
 function roNewDeck(){
   const {lo,hi}=RO_RANGES[roRange], seen=new Set(), deck=[];
   while(deck.length<RO_DECK){ const n=roRand(lo,hi); if(!seen.has(n)){ seen.add(n); deck.push({n,dir:roMode}); } }
   return deck;
 }
-// dir 'roman': the numeral is shown and the answer is the number. dir 'number': the other way round.
+// dir 'roman': the numeral is shown and the number is typed. dir 'number': the other way round.
 function roQuestion(q){
-  const {lo,hi}=RO_RANGES[roRange], n=q.n, r=roRoman(n), roman=q.dir==='roman';
-  const lab=m=>roman?String(m):roRoman(m);
+  const n=q.n, r=roRoman(n), roman=q.dir==='roman';
   return {q:roman?L('Hvilket tall er det?','Kva tal er det?'):L('Hvordan skrives det med romertall?','Korleis blir det skrive med romartal?'),
     cls:'cprompt roprompt',
     prompt:()=>roman?`<small>${L('Romertall','Romartal')}</small><strong>${r}</strong>`:`<small>${L('Tall','Tal')}</small><strong>${n}</strong>`,
-    opts:shuffle([{label:lab(n),ok:true},...roWrong(n,lo,hi).map(m=>({label:lab(m),info:`${roRoman(m)} = ${m}.`}))]),
+    input:roman
+      ?{mode:'numeric', hint:L('Skriv tallet','Skriv talet'), check:v=>roNum(v)===n,
+        info:v=>{ const m=roNum(v); return m>0&&m<4000?`${roRoman(m)} = ${m}.`:''; }}
+      :{hint:L('Skriv romertallet','Skriv romartalet'), check:v=>roParse(v)===n,
+        info:v=>{ const m=roParse(v); return m?`${roRoman(m)} = ${m}.`:/^[IVXLCDM\s]+$/i.test(v)?L(`${v.toUpperCase()} er ikke vanlig skrivemåte.`,`${v.toUpperCase()} er ikkje vanleg skrivemåte.`):''; }},
+    answer:roman?String(n):r,
     fact:`${r} = ${roParts(n)} = ${n}.`,
     miss:`<div><strong>${r}</strong><small>${n}</small></div>`};
 }

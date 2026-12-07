@@ -1,16 +1,22 @@
 // Two alphabets for Kvisstreneren mini.
 //
 // NATO: the NATO phonetic alphabet (ICAO's spelling: Alfa and Juliett, not Alpha and Juliet).
-// c = the letter, w = the word, f = an optional line shown after the answer.
+// c = the letter, w = the word, x = five made-up words on the same letter (the wrong options, so
+// the first letter gives nothing away), f = an optional line shown after the answer.
 const NATO=[
- {c:'A',w:'Alfa',f:L('Skrives med f, ikke ph, så alle språk uttaler det likt.','Blir skriven med f, ikkje ph, så alle språk uttaler det likt.')},
- {c:'B',w:'Bravo'},{c:'C',w:'Charlie'},{c:'D',w:'Delta'},{c:'E',w:'Echo'},{c:'F',w:'Foxtrot'},
- {c:'G',w:'Golf'},{c:'H',w:'Hotel'},{c:'I',w:'India'},
- {c:'J',w:'Juliett',f:L('Med to t-er, så fransktalende ikke tar den siste t-en for stum.','Med to t-ar, så fransktalande ikkje tek den siste t-en for stum.')},
- {c:'K',w:'Kilo'},{c:'L',w:'Lima'},{c:'M',w:'Mike'},{c:'N',w:'November'},{c:'O',w:'Oscar'},
- {c:'P',w:'Papa'},{c:'Q',w:'Quebec'},{c:'R',w:'Romeo'},{c:'S',w:'Sierra'},{c:'T',w:'Tango'},
- {c:'U',w:'Uniform'},{c:'V',w:'Victor'},{c:'W',w:'Whiskey'},{c:'X',w:'X-ray'},{c:'Y',w:'Yankee'},{c:'Z',w:'Zulu'},
+ {c:'A',w:'Alfa',x:['Able','Alpha','Apple','Amber','Atlas'],f:L('Skrives med f, ikke ph, så alle språk uttaler det likt.','Blir skriven med f, ikkje ph, så alle språk uttaler det likt.')},
+ {c:'B',w:'Bravo',x:['Baker','Bingo','Beta','Boston','Bronco']},{c:'C',w:'Charlie',x:['Coca','Castle','Cobra','Canada','Casino']},{c:'D',w:'Delta',x:['Dog','Dingo','Denver','Disco','Dakota']},{c:'E',w:'Echo',x:['Easy','Edward','Eagle','Elbow','Emerald']},{c:'F',w:'Foxtrot',x:['Fox','Freddie','Falcon','Flamingo','Fiesta']},
+ {c:'G',w:'Golf',x:['George','Gamma','Gold','Gecko','Gala']},{c:'H',w:'Hotel',x:['How','Henry','Harry','Hawaii','Hammer']},{c:'I',w:'India',x:['Item','Igloo','Indigo','Italia','Iris']},
+ {c:'J',w:'Juliett',x:['Jig','Juliet','Johnny','Jaguar','Jupiter'],f:L('Med to t-er, så fransktalende ikke tar den siste t-en for stum.','Med to t-ar, så fransktalande ikkje tek den siste t-en for stum.')},
+ {c:'K',w:'Kilo',x:['King','Kilowatt','Kiwi','Kansas','Koala']},{c:'L',w:'Lima',x:['Love','Lemon','London','Lotus','Lambda']},{c:'M',w:'Mike',x:['Mary','Monaco','Mango','Mambo','Metro']},{c:'N',w:'November',x:['Nan','Nectar','Nevada','Ninja','Nickel']},{c:'O',w:'Oscar',x:['Oboe','Olive','Omega','Orange','Ontario']},
+ {c:'P',w:'Papa',x:['Peter','Polka','Panama','Pepper','Pluto']},{c:'Q',w:'Quebec',x:['Queen','Quartz','Quito','Quest','Quiche']},{c:'R',w:'Romeo',x:['Roger','Rio','Rumba','Robert','Radar']},{c:'S',w:'Sierra',x:['Sugar','Samba','Sahara','Salsa','Sydney']},{c:'T',w:'Tango',x:['Tare','Tommy','Texas','Tiger','Topaz']},
+ {c:'U',w:'Uniform',x:['Uncle','Umbrella','Utah','Ultra','Union']},{c:'V',w:'Victor',x:['Venus','Viking','Vodka','Violet','Victoria']},{c:'W',w:'Whiskey',x:['William','Whisky','Waltz','Wolf','Winter']},{c:'X',w:'X-ray',x:['Xylophone','Xenon','Xerox','Xavier','Xanadu']},{c:'Y',w:'Yankee',x:['Yoke','Yellow','York','Yoga','Yukon']},{c:'Z',w:'Zulu',x:['Zebra','Zero','Zorro','Zeppelin','Zigzag']},
 ];
+
+// Among the made-up words: the words of the British-American alphabet before NATO's (1943–1956), and
+// the usual misspellings of NATO's own words
+const NATO_OLD=['Able','Baker','Dog','Easy','Fox','George','How','Item','Jig','King','Love','Nan','Oboe','Peter','Queen','Roger','Sugar','Tare','Uncle','William','Yoke','Zebra'];
+const NATO_MISSPELT={Alpha:'Alfa',Juliet:'Juliett',Whisky:'Whiskey'};
 
 // GRESK: the 24 letters of the Greek alphabet, with the names no.wikipedia uses (Det greske alfabetet).
 // u = capital, l = small letter, n = the name, t = the classical transcription, f = an optional line.
