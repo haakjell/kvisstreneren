@@ -900,6 +900,65 @@ for (const [cfg, url, opt] of [['pause', '?pause=2027-01-13', {}], ['repair', '?
   };
 }
 
+// USAs delstater: the answer is a tap on the map, so the taps are real ones (touch on mobile, the mouse on
+// desktop) at a point well inside a state; a small state zooms in first, and is tapped again
+for (const [cfg, opt] of [['mobile', {}], ['desktop', { width: 1280, height: 900, mobile: false }]]) {
+  tests[`mode-stater-${cfg}`] = async () => {
+    const rec = new Rec(`mode-stater-${cfg}`), page = await newPage(rec.name, { ...opt, url: BASE + '#stater' });
+    await page.waitForTimeout(300);
+    await rec.snap(page, 'open'); await rec.shoot(page, 'open');
+    // A point inside the state c, as far from its border as the grid finds
+    const spot = c => page.evaluate(c => {
+      const el = [...document.querySelectorAll(`[data-st="${c}"]`)].find(__T.vis), r = el.getBoundingClientRect(), on = (x, y) => document.elementFromPoint(x, y) === el;
+      let best = null, bs = -1;
+      for (let i = 0; i < 24; i++) for (let j = 0; j < 24; j++) {
+        const x = r.x + r.width * (i + .5) / 24, y = r.y + r.height * (j + .5) / 24; if (!on(x, y)) continue;
+        let sc = 0; for (const d of [2, 4, 7, 11, 16]) { if ([0, 1, 2, 3, 4, 5, 6, 7].every(k => on(x + d * Math.cos(k * Math.PI / 4), y + d * Math.sin(k * Math.PI / 4)))) sc = d; else break; }
+        if (sc > bs) { bs = sc; best = [x, y]; }
+      }
+      return best;
+    }, c);
+    const tap = async ([x, y]) => { if (opt.mobile === false) await page.mouse.click(x, y); else await page.touchscreen.tap(x, y); await page.waitForTimeout(350); };
+    const answered = () => page.evaluate(() => [...document.querySelectorAll('#stQuiz .qnext')].some(__T.vis));
+    const asked = () => page.evaluate(() => { const q = document.querySelector('#stQuiz .q').textContent.replace(/^Hvor ligger |\?$/g, ''); return STATER.find(s => s.n === q).c; });
+    // Right, wrong (Texas, or Maine for Texas), right ... on the tap's step; tries again while it zooms
+    const play = async (tag, n) => {
+      for (let s = 0; s < n; s++) {
+        if (await page.evaluate(() => [...document.querySelectorAll('#stQuiz .card.done')].some(__T.vis))) break;
+        const c = await asked(), target = s % 3 === 1 ? (c === 'TX' ? 'ME' : 'TX') : c;
+        await rec.snap(page, `${tag}:q${s}:${c}`);
+        let k = 0; for (; k < 3 && !(await answered()); k++) {
+          await tap(await spot(target));
+          if (!k && !(await answered())) await rec.snap(page, `${tag}:q${s}:zoomed`);
+        }
+        await rec.snap(page, `${tag}:q${s}:after:${target}`);
+        await page.evaluate(() => __T.click('#stQuiz .qnext'));
+      }
+    };
+    await page.evaluate(() => __T.click('.qauto'));   // no going on by itself, so every answer can be seen
+    await play('r0', 6);
+    await page.evaluate(() => __T.click('.setswitch [role=radio]', 1)); await page.waitForTimeout(50);
+    await rec.snap(page, 'blank'); await rec.shoot(page, 'blank');
+    await play('r1', 50);
+    await rec.snap(page, 'done'); await rec.shoot(page, 'done');
+    if (await page.evaluate(() => __T.click('.card.done .btns .primary'))) await play('retry', 3);
+    await page.evaluate(() => __T.click('.setswitch [role=radio]', 0)); await page.waitForTimeout(50);
+    await rec.snap(page, 'marked');
+    // the north-east: a tap between the small states zooms in, «Vis hele kartet» zooms out
+    const ri = await page.evaluate(() => { const r = [...document.querySelectorAll('#stQuiz [data-st="RI"]')].find(__T.vis).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });
+    await tap(ri); await rec.snap(page, 'ne-zoom'); await rec.shoot(page, 'ne-zoom');
+    await page.evaluate(() => __T.click('.stout')); await page.waitForTimeout(350); await rec.snap(page, 'ne-out');
+    // study tab: a name under the map, a state on it
+    await page.evaluate(() => __T.click('[role=tab]', 1)); await page.waitForTimeout(150);
+    await rec.snap(page, 'study');
+    await page.evaluate(() => __T.click('#stChips button', 7)); await rec.snap(page, 'study-chip'); await rec.shoot(page, 'study');
+    await tap(await spot('CO')); await rec.snap(page, 'study-tap');
+    await page.evaluate(() => __T.click('[role=tab]', 0)); await page.waitForTimeout(100);
+    await rec.snap(page, 'back-to-quiz');
+    rec.save(); await page.context().close();
+  };
+}
+
 tests.clock = async () => {
   const rec = new Rec('clock');
   const cd = async (page, label) => rec.rows.push({ label: 'countdown:' + label,

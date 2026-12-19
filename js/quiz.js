@@ -5,7 +5,8 @@
 // A question is
 //   {q, head?, src?, cls, prompt(box), redraw?(box), reveal?(r, box), opts:[{label, ok, info?}],
 //    answer?, fact, miss}
-// or, typed instead of picked, input:{check(v), mode?, hint?, info?(v)} in place of opts.
+// or, typed instead of picked, input:{check(v), mode?, hint?, info?(v)} in place of opts,
+// or, tapped in the box instead (USAs delstater), tap(e, box) in place of opts.
 // q is the question, head HTML above the box (T-banen's line and direction), src an addition to
 // the counter ("· Bydelene"), and prompt() the HTML of the box, which gets the class cls. prompt()
 // runs before opts are read, so a question may fill opts in there: T-banen picks options that the
@@ -17,6 +18,9 @@
 // With input the answer is typed in a text field and sent with «Svar» (or Enter): check(v) says if
 // the text is right, mode is the field's inputmode ('numeric', or text by default), hint its
 // placeholder, and info(v) a line before fact on a wrong answer. answer is then required.
+// With tap every click in the box goes to tap(e, box), which returns nothing when the click was no
+// answer (it missed, or it zoomed in), or {ok, info?}: info is a line before fact on a wrong answer.
+// answer is required here too, and 1–6 do nothing.
 //
 // Options:
 //   ask(item, i)  turns an item of the deck into a question when it is shown (default: the item is one)
@@ -91,8 +95,8 @@ function makeQuiz(mount, o={}){
     score.textContent=L(`${right()} riktige`,`${right()} rette`);
     bar.style.width=`${pos/deck.length*100}%`;
     feedback.innerHTML=''; next.hidden=true;
-    opts.hidden=!!q.input; form.hidden=!q.input;
-    opts.innerHTML=q.input?'':q.opts.map((x,k)=>`<button data-k="${k}">${x.label}</button>`).join('');
+    opts.hidden=!!(q.input||q.tap); form.hidden=!q.input;
+    opts.innerHTML=q.input||q.tap?'':q.opts.map((x,k)=>`<button data-k="${k}">${x.label}</button>`).join('');
     if(q.input){
       field.value=''; field.className=''; field.disabled=send.disabled=false;
       field.inputMode=q.input.mode||'text'; field.placeholder=q.input.hint||'';
@@ -148,6 +152,11 @@ function makeQuiz(mount, o={}){
   next.addEventListener('click',advance);
   form.addEventListener('submit',e=>{ e.preventDefault(); submit(); });
   opts.addEventListener('click',e=>{ const b=e.target.closest('button'); if(b) pick(+b.dataset.k); });
+  box.addEventListener('click',e=>{
+    if(answered||!cur||!cur.tap) return;
+    const r=cur.tap(e,box); if(!r) return;
+    resolve(r.ok, r.ok?L('Riktig!','Rett!'):`Det var ${cur.answer}`, r.ok?'':r.info, {ok:r.ok,pick:r});
+  });
 
   const api={
     start, stop, renderMissed, button,
@@ -166,7 +175,7 @@ function makeQuiz(mount, o={}){
     reshow(){ if(!cur) return; if(!answered){ show(); return; } api.redrawBox(); },
     active:()=>!!cur&&!play.closest('[hidden]'),
     key(e){
-      if(cur.input){ if(answered&&e.key==='Enter'&&document.activeElement!==next){ e.preventDefault(); advance(); } }
+      if(cur.input||cur.tap){ if(answered&&e.key==='Enter'&&document.activeElement!==next){ e.preventDefault(); advance(); } }
       else if(!answered&&/^[1-6]$/.test(e.key)){ const b=opts.children[+e.key-1]; if(b) pick(+b.dataset.k); }
       else if(answered&&e.key==='Enter'&&document.activeElement!==next){ e.preventDefault(); advance(); }
     }
@@ -174,5 +183,5 @@ function makeQuiz(mount, o={}){
   quizzes.push(api);
   return api;
 }
-// 1–6 picks an option (unless the answer is typed), Enter goes on after an answer, in whichever quiz is on screen
+// 1–6 picks an option (unless the answer is typed or tapped), Enter goes on after an answer, in whichever quiz is on screen
 document.addEventListener('keydown',e=>{ const z=quizzes.find(z=>z.active()); if(z) z.key(e); });

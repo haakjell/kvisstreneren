@@ -59,7 +59,7 @@ noen få ny `index.html` med gamle skript; en oppdatering av sida retter det.
 
 ## Struktur
 
-Sida har en forside (`#home`) med nedtelling til neste kviss og én knapp per modus, og nitten
+Sida har en forside (`#home`) med nedtelling til neste kviss og én knapp per modus, og tjue
 moduser. I tillegg er det innstillingene (`#settings`), som åpnes med tannhjulet til høyre for
 tittelen på forsida — se «Innstillinger». Tabellen står i samme rekkefølge som knappene på forsida.
 
@@ -73,6 +73,7 @@ tittelen på forsida — se «Innstillinger». Tabellen står i samme rekkefølg
 | `flagg` | `js/modes/flagg.js` | `data/flagg.js` | Flagg: alle landene i verden, per verdensdel, og Antarktis — se under |
 | `hovedsteder` | `js/modes/hovedsteder.js` | `data/flagg.js` | Hovedsteder: landene i Flagg og hovedstedene deres — se under |
 | `elver` | `js/modes/elver.js` | `data/elver.js` | Elver: byene elvene renner gjennom, og hvor de renner ut — se under |
+| `stater` | `js/modes/stater.js` | `data/stater.js`, `data/stater-map.js` | USAs delstater: navnet vises, og man trykker på staten i kartet — se under |
 | `bydel` | `js/modes/bydel.js` | `data/bydeler.js` | Bydelene: Oslos bydeler (`BSETS`) |
 | `tbane` | `js/modes/tbane.js` | `data/tbane.js`, `data/ruter-map.js` | T-banen: «neste stopp»-kviss og kart — se under |
 | `regjering` | `js/modes/regjering.js` | `data/statsrad.js` | Regjeringen: statsrådene og postene deres — se under |
@@ -111,7 +112,7 @@ fast tidspunkt: `addMode('<navn>', open, {newUntil:'2026-10-14 19:00'})` — nor
 `ÅÅÅÅ-MM-DD TT:MM`. `renderNewTags()` i `app.js` setter inn eller fjerner merket (`.newtag` i
 `modes.css`) hver gang forsida vises og når klokka er spurt på nytt, etter serverens klokke (se
 «Tid»). Merket forsvinner av seg selv; `newUntil` kan bli stående, men rydd den gjerne bort
-neste gang du er i fila. Nå: Kryssord, til onsdag 13. januar 2027 kl. 19.
+neste gang du er i fila. Nå: Kryssord, til onsdag 13. januar 2027 kl. 19, og USAs delstater, til onsdag 20. januar 2027 kl. 19.
 
 ### Spillmotoren
 
@@ -134,9 +135,11 @@ En modus gir motoren spørsmål på én felles form, beskrevet øverst i `quiz.j
 HTML i boksen (`prompt()`), eventuelt ny HTML etter svaret (`reveal()`), alternativene som
 `{label, ok, info}`, faktateksten og raden i lista over bom. I stedet for alternativer kan et
 spørsmål ha `input` (Romertall): da skrives svaret i et tekstfelt (`.qinput`) og sendes med «Svar»
-eller Enter, `input.check()` avgjør om det er riktig, og tastene 1–6 gjør ingenting. Hver
+eller Enter, `input.check()` avgjør om det er riktig, og tastene 1–6 gjør ingenting. Eller
+spørsmålet kan ha `tap(e, box)` (USAs delstater): da er det ingen alternativer, og hvert trykk i boksen går
+til `tap()`, som gir et svar (`{ok, info}`) eller ingenting (bommet, eller kartet ble forstørret). Hver
 modus har én funksjon som lager et spørsmål — `vQuestion()`, `bQuestion()`, `tQuestion()`,
-`rgQuestion()`, `cQuestion()`, `mgQuestion()`, `fgQuestion()`, `hsQuestion()`, `elQuestion()`, `sdQuestion()`, `plQuestion()`, `naQuestion()`, `gkQuestion()`, `roQuestion()` — og den brukes både av modusens egen kviss (via
+`rgQuestion()`, `cQuestion()`, `mgQuestion()`, `fgQuestion()`, `hsQuestion()`, `elQuestion()`, `sdQuestion()`, `plQuestion()`, `naQuestion()`, `gkQuestion()`, `roQuestion()`, `stQuestion()` — og den brukes både av modusens egen kviss (via
 `ask`) og av kilden i `MIX`. Det modusen selv gjør, er å lage stokken (`newDeck`), valgene øverst
 og «Pugg».
 
@@ -249,6 +252,7 @@ hver hovedfeature etter den, og PATCH for hver commit mellom dem:
 | 2.10.0 | | Sedlene, den første i «Kvisstreneren mini», med en egen bolk på forsida |
 | 2.11.0 | | Fire nye i «Kvisstreneren mini»: Partilederne, NATO-alfabetet, Det greske alfabetet og Romertall |
 | 2.12.0 | | Kryssord |
+| 2.13.0 | | USAs delstater |
 
 Tagger finnes bare fra 2.4.4. Får MINOR et nytt nummer, legg det til i tabellen.
 
@@ -265,7 +269,7 @@ Sida er tegnet som «bento»: store, runde flater i fargetemaets farger, uten st
 faner og fliser har ingen ramme, men en mørkere kant under seg (`box-shadow: 0 4px 0 var(--edge)`;
 fargede flater `--edge-strong`), og knappene synker ned på kanten når de trykkes. Forsida er et
 rutenett med to kolonner: Ukas prepp (i `--accent2`) og Dagens kviss (i `--ink`) som store fliser
-øverst, Anagram, Kryssord og Bommedatabasen som lave striper over hele bredden under dem, så de andre modusene (fra Flagg, Hovedsteder og Elver) som små fliser, og nedtellingen i `--accent` over. Nederst står
+øverst, Anagram, Kryssord og Bommedatabasen som lave striper over hele bredden under dem, så de andre modusene (fra Flagg, Hovedsteder, Elver og USAs delstater) som små fliser, og nedtellingen i `--accent` over. Nederst står
 «Kvisstreneren mini», en egen bolk med lave fliser — se «Sedlene». Ikonene på forsida er
 tegnet i temaets farger (`--ink`, `--accent`, `--paper`, på `--tint`), også bydelskartet og
 Hotel Cæsar-logoen, som tegnes i skriptene. Ny CSS: bruk fargevariablene, aldri faste farger.
@@ -279,7 +283,9 @@ bredere enn skjermen. Sjekk nye moduser på 320 og 360 px.
 **Forsida på desktop.** Når sida får minst 760 px (en container-spørring på `.wrap`, så det går etter
 bredden sida faktisk får, også med sidekolonnene med reklame), blir forsida ett rutenett med tolv
 kolonner (bolken øverst i `modes.css`): tittelen øverst, nedtellingen ved siden av Ukas prepp og
-Dagens kviss, Anagram, Kryssord og Bommedatabasen side om side, og de andre modusene tre i hver rad. `.modes`
+Dagens kviss, Anagram, Kryssord og Bommedatabasen side om side, og de andre modusene tre i hver rad — de seks
+over den andre «Sponset»-plassen; de fire under den står fire i hver rad, ellers ville den halvtomme raden
+blitt fylt av mini-flisene. `.modes`
 er da `display: contents`, så knappene står i samme rutenett som nedtellingen, og `order` løfter
 tittelen over den. En «Sponset»-annonse tar fortsatt en hel rad; med `grid-auto-flow: row dense`
 fyller flisene etter den raden den ellers ville latt halvtom, og annonsen havner under dem. Med mus
@@ -729,6 +735,34 @@ Lista er satt sammen for hånd og sjekket mot no.wikipedia (oktober 2026); der d
 byene i `cq` skal være. Det finnes ikke noe skript. Modusen er ikke med i Dagens kviss (ennå),
 men `elQuestion()` er laget slik at en kilde i `MIX` kan bruke den.
 
+## USAs delstater
+
+Kviss om hvor de 50 delstatene ligger (nynorsk «Delstatane i USA»): navnet vises («Hvor ligger Ohio?»), og
+man trykker på staten i kartet. Det er ingen alternativer; spørsmålene har `tap` i stedet (se
+«Spillmotoren»). En runde er alle 50, i tilfeldig rekkefølge. Etter svaret er staten grønn (riktig) eller i
+`--hi` med den man trykket på i rødt, begge med navnet, og små stater (og Hawaii) får en ring, så de synes.
+Faktalinja er hovedstaden, den største byen og året den ble delstat. «Pugg» er kartet med alle navnene under
+som chips; et trykk på en stat eller et navn viser det samme.
+
+- **Markering:** øverst velges «Med markering» (standard), der statene man alt har hatt i runden er farget
+  blekt grønt eller rødt, eller «Uten markering», som er vanskeligere. Det kan byttes midt i en runde; bare
+  kartet tegnes på nytt. Huskes i `localStorage` under `staterMark` (`'off'`; ingen = med).
+- **Små stater:** Rhode Island, Delaware og naboene er noen få piksler på en telefon. `stPick()` ser på
+  stedet rundt trykket (12 px for en finger, 3 px for mus): treffer det en liten stat (under 30 px på skjermen)
+  og kunne vært en annen, eller ingen, forstørres kartet fire ganger der (`stZoomTo()`, en glidende
+  `viewBox`), og man trykker igjen. «Vis hele kartet» zoomer ut. Ellers er staten under trykket svaret.
+- Kartet kan ikke brukes med tastaturet; tastene 1–6 gjør ingenting her.
+
+- `STATER` (`data/stater.js`) — én rad per stat: `c` postkoden (nøkkelen i kartet), `n` navnet (som på
+  no.wikipedia, likt på begge språk), `k` hovedstaden, `b` den største byen når det ikke er hovedstaden, `y`
+  året den ble delstat. Satt sammen for hånd (desember 2026); den største byen er etter folketellingen 2020.
+- `STATER_MAP` (`data/stater-map.js`) er generert; ikke rediger den for hånd. Den er laget av
+  `node tools/update-stater.mjs`, som henter us-atlas (US Census Bureaus grenser, ferdig projisert med Alaska
+  og Hawaii som innfelte kart, ISC-lisens) fra npm-registeret og forenkler grensene. Washington, D.C. er
+  tegnet, men er ingen stat og kan ikke trykkes på.
+
+Modusen er ikke med i Dagens kviss: den har ingen svaralternativer.
+
 ## Sedlene
 
 Den første i «Kvisstreneren mini»: en liten kviss med få spørsmål. Den heter «Kvisstreneren mini»
@@ -1149,7 +1183,7 @@ eieren** — kom gjerne med forslag, men ikke implementer dem før de er godkjen
 |---|---|---|
 | Sidekolonner (`side`) | Én høy annonse fast på hver side av innholdet, på alle sidene | Fra 1100 px |
 | Toppbanner (`#adTop`, `banner`) | Rett under nedtellingen på forsida (og på kistesida i Anagram) | Under 1100 px |
-| «Sponset» i lista (`card`) | På forsida, over hele bredden: under Ukas prepp, Dagens kviss og stripene (Anagram og Bommedatabasen), og under raden med T-banen og Regjeringen (foran Våpenskjold) | Alle |
+| «Sponset» i lista (`card`) | På forsida, over hele bredden: under Ukas prepp, Dagens kviss og stripene (Anagram og Bommedatabasen), og under raden med Bydelene og T-banen (foran Regjeringen) | Alle |
 | I preppen (`box`) | Mellom hver `##`-del, lagt inn av `renderPrep()`, og nederst på baksida i avisa | Alle |
 | «Anbefalt for deg» (`tile`) | Fire småsaker nederst i preppen | Alle |
 
@@ -1201,7 +1235,7 @@ Etter en endring, fra reporoten:
 for f in js/*.js js/modes/*.js data/*.js tools/*.mjs tools/regression/*.mjs; do node --check "$f" || echo "FEIL i $f"; done
 ```
 
-Det fanger syntaksfeil. Kjør også regresjonstesten under, og se selv i nettleseren: forsida, alle nitten modusene, innstillingene (og gjerne debug-sida), både
+Det fanger syntaksfeil. Kjør også regresjonstesten under, og se selv i nettleseren: forsida, alle tjue modusene, innstillingene (og gjerne debug-sida), både
 bokmål og nynorsk, både lys og mørk modus (følger `prefers-color-scheme`, eller valget i innstillingene), og gjerne et par fargetemaer. Knappen for hjemskjermen vises bare
 med mobilemulering (berøring) i utviklerverktøyene. Reklamen og knappen for risting testes både
 smalt (under 1100 px) og bredt (utenom onsdag 19–22).
@@ -1211,7 +1245,7 @@ smalt (under 1100 px) og bredt (utenom onsdag 19–22).
 `tools/regression/` er et Playwright-oppsett som kjører gjennom hele sida bare via grensesnittet
 (ingen interne funksjonsnavn), og lagrer et øyeblikksbilde etter hvert steg: markup, synlig tekst,
 fokus, adresse og `localStorage`, pluss skjermbilder. Det spiller alle modusene med alle
-spørsmålstypene, alle anagrammene på kartet (med feil svar og tilbakegesten), Kryssord (skriving, tastene, hjelpen og et helt kryssord), Flagg (begge retninger, flere verdensdeler og tilbakegesten), Hovedsteder, Elver (alle delene av verden), Sedlene (begge sidene), de fire andre mini-kvissene (Romertall med alle utvalgene), «Pugg»-fanene og tastaturet, avisa og avishylla (med og uten avis), 78 runder av Dagens kviss på ulike datoer, skjermer
+spørsmålstypene, alle anagrammene på kartet (med feil svar og tilbakegesten), Kryssord (skriving, tastene, hjelpen og et helt kryssord), Flagg (begge retninger, flere verdensdeler og tilbakegesten), Hovedsteder, Elver (alle delene av verden), USAs delstater (ekte trykk på kartet, med forstørringen), Sedlene (begge sidene), de fire andre mini-kvissene (Romertall med alle utvalgene), «Pugg»-fanene og tastaturet, avisa og avishylla (med og uten avis), 78 runder av Dagens kviss på ulike datoer, skjermer
 og karttyper (samme dato skal alltid gi samme spørsmål), fortsettelse etter oppdatering, rekke, innstillingene (også fargetemaet og en runde uten automatisk videre),
 stengt onsdag kveld, uten nett og som lokal fil, reklamen, hele sida på nynorsk (valgt i innstillingene),
 «Auto» i kvissene, Bommedatabasen, reparasjonen av nedtellingen etter sesongpausen, og at nedtellingen og preppen følger
@@ -1244,7 +1278,7 @@ forskjeller mellom to commits.
 Skjermbilder som bare skiller seg med kantutjevning (maks 8 i fargeforskjell), regnes som like.
 `compare.mjs` viser de første forskjellene per test med litt tekst rundt; `--max N` viser flere.
 Testen klikker seg fram med vanlige klasser (`.options`, `.card.done`, `.qnext`, `[role=tab]`,
-`.setswitch` …) og leser `MGP`, `CAESAR`, `ANAGRAMS` og `KRYSSORD` for å finne riktige svar. Endres de, må
+`.setswitch` …) og leser `MGP`, `CAESAR`, `ANAGRAMS`, `KRYSSORD` og `STATER` for å finne riktige svar. Endres de, må
 `tools/regression/run.mjs` følge med. Legg til nye tester der når en ny modus eller funksjon
 kommer.
 
@@ -1258,12 +1292,13 @@ Alle kjøres fra reporoten med `node`. Ingen av dem trengs for at sida skal virk
 | `tools/update-tbane.mjs` | Henter linjene fra Entur og skriver `data/tbane.js` | «T-banen» |
 | `tools/update-ruter-map.mjs` | Finner navnene på Ruters linjekart og skriver `data/ruter-map.js` | «T-banen» |
 | `tools/update-caesar-images.mjs` | Henter bilder fra Hotel Cæsar-wikien og skriver `data/caesar-img.js` | «Hotel Cæsar» |
+| `tools/update-stater.mjs` | Henter kartet over USAs delstater (us-atlas) og skriver `data/stater-map.js` | «USAs delstater» |
 | `tools/make-kryssord.mjs` | Lager tette kryssord fra dataene og legger dem til i `data/kryssord.js` | «Kryssord» |
 | `tools/check-kryssord.mjs` | Sjekker kryssordene i `data/kryssord.js` | «Kryssord» |
 | `tools/make-paper-logo.py` | Tegner avishodet «Kvisspoſten» og skriver `data/paper-logo.js` (Python, med fonttools og uharfbuzz) | «Avisvisningen» |
 | `tools/regression/` | Regresjonstesten (Playwright) | «Testing» |
 
-De tre `update-`skriptene og `make-paper-logo.py` skriver datafila si helt på nytt; ikke rediger de filene for hånd.
+De fire `update-`skriptene og `make-paper-logo.py` skriver datafila si helt på nytt; ikke rediger de filene for hånd.
 
 ## Konvensjoner
 
