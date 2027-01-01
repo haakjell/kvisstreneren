@@ -1080,7 +1080,7 @@ minutter 99 sekunder» og «Onsdag ??. ??? kl. ??». Med risting på hakker den 
 som vanlig. I pausen pågår ingen kviss (`quizLive()` er usann, så Dagens kviss er åpen onsdag
 kveld), og preppen sier «Ny prepp kommer når neste sesong begynner». **Når neste kvissdato er
 kjent**, sett `SEASON_ON` til datoen (`'ÅÅÅÅ-MM-DD'`, kl. 19): da teller nedtellingen ned til den,
-og fra da går alt som før. Ved neste sesongslutt: ny `SEASON_OFF` og `SEASON_ON` tilbake til `null`.
+og fra da går alt som før (nå onsdag 6. januar 2027). Ved neste sesongslutt: ny `SEASON_OFF` og `SEASON_ON` tilbake til `null`.
 `seasonState()` gir `'on'`, `'broken'` eller `'waiting'`. **Testbryter:** `?pause` viser pausen nå, med
 den ødelagte nedtellingen, og `?pause=ÅÅÅÅ-MM-DD` som om `SEASON_ON` var satt til den datoen.
 
