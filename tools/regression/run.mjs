@@ -907,8 +907,13 @@ for (const [cfg, opt] of [['mobile', {}], ['desktop', { width: 1280, height: 900
     const rec = new Rec(`mode-stater-${cfg}`), page = await newPage(rec.name, { ...opt, url: BASE + '#stater' });
     await page.waitForTimeout(300);
     await rec.snap(page, 'open'); await rec.shoot(page, 'open');
+    // Wait until the map is still: it pops in when drawn, and glides when it zooms (a zoomed map has
+    // «Vis hele kartet»). A point measured or a tap made before that can miss the state.
+    const settle = () => page.waitForFunction(() => [...document.querySelectorAll('#staterApp .stmap svg')].filter(__T.vis).every(svg =>
+      svg.getAnimations().every(a => a.playState === 'finished')
+      && +svg.getAttribute('viewBox').split(' ')[2] === (svg.parentElement.querySelector('.stout') ? 975 / 4 : 975)), null, { timeout: 5000 });
     // A point inside the state c, as far from its border as the grid finds
-    const spot = c => page.evaluate(c => {
+    const spot = async c => { await settle(); return page.evaluate(c => {
       const el = [...document.querySelectorAll(`[data-st="${c}"]`)].find(__T.vis), r = el.getBoundingClientRect(), on = (x, y) => document.elementFromPoint(x, y) === el;
       let best = null, bs = -1;
       for (let i = 0; i < 24; i++) for (let j = 0; j < 24; j++) {
@@ -917,8 +922,8 @@ for (const [cfg, opt] of [['mobile', {}], ['desktop', { width: 1280, height: 900
         if (sc > bs) { bs = sc; best = [x, y]; }
       }
       return best;
-    }, c);
-    const tap = async ([x, y]) => { if (opt.mobile === false) await page.mouse.click(x, y); else await page.touchscreen.tap(x, y); await page.waitForTimeout(350); };
+    }, c); };
+    const tap = async ([x, y]) => { if (opt.mobile === false) await page.mouse.click(x, y); else await page.touchscreen.tap(x, y); await page.waitForTimeout(50); await settle(); };
     const answered = () => page.evaluate(() => [...document.querySelectorAll('#stQuiz .qnext')].some(__T.vis));
     const asked = () => page.evaluate(() => { const q = document.querySelector('#stQuiz .q').textContent.replace(/^Hvor ligger |\?$/g, ''); return STATER.find(s => s.n === q).c; });
     // Right, wrong (Texas, or Maine for Texas), right ... on the tap's step; tries again while it zooms
@@ -945,9 +950,16 @@ for (const [cfg, opt] of [['mobile', {}], ['desktop', { width: 1280, height: 900
     await page.evaluate(() => __T.click('.setswitch [role=radio]', 0)); await page.waitForTimeout(50);
     await rec.snap(page, 'marked');
     // the north-east: a tap between the small states zooms in, «Vis hele kartet» zooms out
+    await settle();
     const ri = await page.evaluate(() => { const r = [...document.querySelectorAll('#stQuiz [data-st="RI"]')].find(__T.vis).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });
-    await tap(ri); await rec.snap(page, 'ne-zoom'); await rec.shoot(page, 'ne-zoom');
-    await page.evaluate(() => __T.click('.stout')); await page.waitForTimeout(350); await rec.snap(page, 'ne-out');
+    await tap(ri); await rec.snap(page, 'ne-zoom');
+    // Draw the box afresh: the edge of «Vis hele kartet» depends on which frames of the glide were drawn under it
+    await page.evaluate(async () => {
+      const box = document.querySelector('#stQuiz .stmap'), frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      box.style.visibility = 'hidden'; await frame(); box.removeAttribute('style'); await frame();
+    });
+    await rec.shoot(page, 'ne-zoom');
+    await page.evaluate(() => __T.click('.stout')); await settle(); await rec.snap(page, 'ne-out');
     // study tab: a name under the map, a state on it
     await page.evaluate(() => __T.click('[role=tab]', 1)); await page.waitForTimeout(150);
     await rec.snap(page, 'study');
